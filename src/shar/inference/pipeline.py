@@ -475,7 +475,14 @@ class Pipeline:
         raise SharError("INVALID_MODEL_OUTPUT", "Model output remained invalid after retries")
 
     async def run(
-        self, asset, query: str, job_id: str | None = None, interval=None, track_only=False
+        self,
+        asset,
+        query: str,
+        job_id: str | None = None,
+        interval=None,
+        track_only=False,
+        *,
+        benchmark_target=False,
     ) -> ActionReport:
         started = time.monotonic()
         self.trace_job_id = job_id
@@ -531,6 +538,7 @@ class Pipeline:
                         frames=frames,
                         start_sec=a,
                         end_sec=b,
+                        context={"benchmark_target": True} if benchmark_target else {},
                     )
                     if self.settings.input_strategy == "native_video":
                         if not self.model.capabilities().native_video:

@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -118,6 +119,48 @@ def create_app(settings=None, *, analysis_root: Path | None = None):
     def analysis():
         return FileResponse(
             Path(__file__).parents[1] / "web" / "analysis.html", media_type="text/html"
+        )
+
+    @app.get("/benchmark", include_in_schema=False)
+    def benchmark():
+        return FileResponse(
+            Path(__file__).parents[1] / "web" / "benchmark.html", media_type="text/html"
+        )
+
+    benchmark_root = analysis_root / "charades_benchmark"
+
+    def benchmark_path(run_id, name):
+        path = (benchmark_root / run_id / name).resolve()
+        if (
+            not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", run_id)
+            or not path.is_relative_to(benchmark_root)
+            or not path.is_file()
+        ):
+            raise SharError("ARTIFACT_NOT_FOUND", "Benchmark report unavailable", status=404)
+        return path
+
+    @app.get("/api/benchmark")
+    def benchmark_index():
+        return {
+            "runs": [
+                path.parent.name
+                for path in sorted(benchmark_root.glob("*/report.json"))
+                if not path.parent.is_symlink()
+                and re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", path.parent.name)
+            ]
+        }
+
+    @app.get("/api/benchmark/{run_id}")
+    def benchmark_report(run_id: str):
+        return FileResponse(benchmark_path(run_id, "report.json"), media_type="application/json")
+
+    @app.get("/api/benchmark/{run_id}/download/{filename}")
+    def benchmark_download(run_id: str, filename: str):
+        media = {"report.html": "text/html", "measurements.csv": "text/csv"}
+        if filename not in media:
+            raise SharError("ARTIFACT_NOT_FOUND", "Benchmark download unavailable", status=404)
+        return FileResponse(
+            benchmark_path(run_id, filename), media_type=media[filename], filename=filename
         )
 
     def load_analysis(kind):

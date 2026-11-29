@@ -203,3 +203,11 @@ uv run --with playwright python scripts/smoke_viewer.py
 uv run python scripts/profile_pipeline.py --duration 10
 ```
 # Spatiotemporal-Human-Action-Recognition
+
+### Charades-STA research benchmark
+
+The benchmark dashboard at `/benchmark` compares fixed intervals, one-pass
+Gemini, and the windowed B2 pipeline on the same frozen queries. It also
+includes downloadable reports and separates archived examples and literature
+values from cohort results. See the [benchmark runbook](docs/charades_benchmark.md)
+for zero-call reproduction, mock verification, and quota-sized live batches.

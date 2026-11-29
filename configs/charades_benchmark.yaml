@@ -1,0 +1,17 @@
+provider: mock
+model: fixture-v1
+window_sec: 30
+overlap_sec: 5
+coarse_fps: 1
+longest_edge: 640
+max_frames: 32
+max_calls: 2
+input_strategy: frames
+enable_temporal: true
+enable_spatial: false
+enable_boundary_search: false
+enable_refinement: false
+motion_sampling: false
+provider_max_attempts: 1
+require_retry_approval: true
+cache_ttl_sec: 0

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charades-STA benchmark · SHAR</title>
+<style>
+:root{--ink:#19343b;--muted:#47616a;--line:#d7e3df;--accent:#086c63;font:16px/1.55 system-ui,sans-serif;color:var(--ink);background:#f2f6f2}
+*{box-sizing:border-box}body{margin:0}nav{background:#17343b;color:white}nav>div,main{max-width:1350px;margin:auto;padding:0 clamp(16px,4vw,52px)}nav>div{display:flex;align-items:center;flex-wrap:wrap;gap:1rem;min-height:62px}nav a{color:#e0f4ee}nav strong{margin-right:auto}h1,h2{line-height:1.12;letter-spacing:-.032em}h1{font-size:clamp(2.5rem,6vw,4.7rem);margin:.35rem 0}h2{font-size:clamp(1.4rem,3vw,2rem);margin:0 0 .6rem}h3{margin:.4rem 0}.hero{padding:3rem 0 1.6rem}p{margin:.5rem 0 1rem}.muted{color:var(--muted)}a{color:var(--accent);text-underline-offset:.2em}.controls,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;margin:1rem 0}button,select,input{font:inherit;padding:.38rem .65rem;border:1px solid #a7bbb5;border-radius:7px;background:white;color:var(--ink)}button{cursor:pointer}.badge{display:inline-block;background:#daeee6;color:#125447;padding:.25rem .65rem;border-radius:6px;font-weight:700}.mock{background:#ffe9cd;color:#733d09}.grid,.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:1rem}.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0 0 1rem}.kpi,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:clamp(16px,3vw,29px);margin:0 0 1rem}.kpi{margin:0}.kpi strong{display:block;font-size:1.8rem}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.9rem}th,td{text-align:left;padding:.62rem;border-bottom:1px solid var(--line)}thead{background:#e6f1ed}tbody tr:nth-child(even){background:#f6f9f8}th{white-space:nowrap}.chart-row{display:grid;grid-template-columns:3.6rem 1fr 5rem;gap:.5rem;align-items:center;font-size:.88rem;margin:.35rem 0}.track,.timeline{height:.85rem;border-radius:7px;background:#e7efec;overflow:hidden;position:relative}.fill{height:100%;border-radius:7px}.donut{width:110px;height:110px;border-radius:50%;margin:.7rem auto;display:grid;place-items:center}.donut b{background:white;width:70px;height:70px;border-radius:50%;display:grid;place-items:center}.legend{font-size:.85rem}.dot{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;margin-right:.3rem}.timeline{height:1.1rem;margin:.3rem 0 .6rem}.segment,.sample{position:absolute;height:100%;border-radius:.25rem}.sample{width:3px;background:#a86018}.plot{display:block;width:100%;height:auto}.plot text{font:12px system-ui;fill:var(--ink)}summary{cursor:pointer}footer{padding:1rem 0 3rem}[hidden]{display:none!important}
+@media print{nav,.controls,footer,#measurements{display:none!important}.panel,.kpi{break-inside:avoid}*{print-color-adjust:exact}main{padding:0}.hero{padding:0 0 1rem}}
+</style>
+</head>
+<body>
+<nav><div><strong>SHAR / RESEARCH</strong><a href="/">Video analysis</a><a href="/analysis">Pilot archive</a></div></nav>
+<main>
+<header class="hero"><span class="badge" id="mode">Charades-STA</span><h1>Temporal grounding benchmark</h1><p class="muted">How accurately can a system locate a described action in time, and how much inference does it use?</p>
+<div class="controls"><label id="run-control" hidden>Report <select id="runs"></select></label><button id="print" type="button">Print / Save PDF</button><a id="csv" hidden>Measurements CSV</a><a id="json" hidden>Report JSON</a><a id="html" hidden>Offline HTML</a></div>
+<p id="status" role="status" aria-live="polite">Loading benchmark reports…</p></header>
+<div id="report" hidden>
+<section class="kpis" id="kpis" aria-label="Key measurements"></section>
+<section class="panel"><h2>Same-cohort comparison</h2><p class="muted">R@1 counts queries whose first interval meets the tIoU threshold. Brackets show 95% Wilson intervals.</p><div class="scroll" id="quality"></div></section>
+<div class="grid"><section class="panel"><h2>Recall by threshold</h2><div id="recall"></div></section><section class="panel"><h2>Inference trade-off</h2><div id="tradeoff"></div></section></div>
+<section class="panel"><h2>Inference and boundary precision</h2><div class="scroll" id="efficiency"></div></section>
+<section class="panel" id="paired-panel"><h2>Paired change</h2><div id="paired"></div></section>
+<section class="panel"><h2>Run reliability</h2><div class="grid" id="reliability"></div></section>
+<section class="panel" id="case-panel"><h2>Archived live examples</h2><p class="muted">Individual runs with their original prompts and settings. Gold marks sampled timestamps during the target.</p><div class="grid" id="cases"></div></section>
+<section class="panel"><h2>Published reference values</h2><p class="muted">Values from the papers’ own Charades-STA evaluations.</p><div class="scroll" id="literature"></div></section>
+<section class="panel" id="measurements"><h2>Per-query measurements</h2><div class="controls"><label>Method <select id="method"></select></label><label>Find video or query <input id="search" type="search"></label></div><p class="muted" id="row-count"></p><div class="scroll" id="rows"></div></section>
+<section class="panel"><h2>Experiment record</h2><div id="provenance"></div><details><summary>Configuration and hashes</summary><pre class="scroll" id="config"></pre></details></section>
+</div>
+<footer>Spatiotemporal Human Action Recognition · NIT Raipur</footer>
+</main>
+<script id="embedded" type="application/json"><!--EMBED_REPORT--></script>
+<script>
+'use strict';
+const by = id => document.getElementById(id);
+const colors = ['#08776c','#357bb5','#a86018','#7561a0','#8697a0'];
+const thresholds = ['0.3','0.5','0.7'];
+const num = (v, digits=2) => v == null ? '—' : Number(v).toLocaleString(undefined,{maximumFractionDigits:digits});
+const pct = v => v == null ? '—' : num(v*100,1)+'%';
+const span = (a,b) => a == null ? '—' : num(a)+'–'+num(b)+' s';
+function el(tag,text,cls) {
+  const n=document.createElement(tag);
+  if(text!=null) n.textContent=text;
+  if(cls) n.className=cls;
+  return n;
+}
+function table(id,columns,rows) {
+  const t=el('table'), head=t.createTHead().insertRow(), body=t.createTBody();
+  columns.forEach(label=>{const th=el('th',label);th.scope='col';head.append(th);});
+  rows.forEach(row=>{const tr=body.insertRow();row.forEach(v=>tr.insertCell().textContent=v??'—');});
+  by(id).replaceChildren(t);
+}
+function legend(items) {
+  const container=el('div',null,'legend');
+  items.forEach(([label,color])=>{
+    const item=el('span'), dot=el('i',null,'dot');dot.style.background=color;
+    item.append(dot,document.createTextNode(label));container.append(item);
+  });
+  return container;
+}
+function bars(method,i) {
+  const section=el('div');section.append(el('h3',method.method));
+  thresholds.forEach(k=>{
+    const row=el('div',null,'chart-row'), track=el('div',null,'track'), fill=el('div',null,'fill');
+    const rate=method.recall[k].rate;
+    fill.style.width=(rate??0)*100+'%';fill.style.background=colors[i];
+    track.append(fill);row.append(el('span',k),track,el('span',pct(rate)));section.append(row);
+  });
+  return section;
+}
+function donut(method) {
+  const section=el('div'), pie=el('div',null,'donut'), stops=[], labels=[];
+  let start=0;
+  Object.entries(method.status).forEach(([label,count],i)=>{
+    const end=start+100*count/method.planned;
+    if(count) stops.push(colors[i]+' '+start+'% '+end+'%');
+    labels.push([label+' '+count,colors[i]]);start=end;
+  });
+  pie.style.background='conic-gradient('+stops.join(',')+')';
+  pie.append(el('b',method.scored+'/'+method.planned));
+  section.append(el('h3',method.method),pie,legend(labels));
+  return section;
+}
+function plot(methods) {
+  const pts=methods.filter(m=>m.recall['0.5'].rate!=null&&m.calls_per_query!=null);
+  const max=Math.max(1,...pts.map(m=>m.calls_per_query));
+  const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 380 235');svg.classList.add('plot');
+  svg.setAttribute('role','img');svg.setAttribute('aria-label','Recall at tIoU 0.5 versus model calls per query');
+  const add=(tag,attrs,label)=>{
+    const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));
+    if(label)n.textContent=label;
+    svg.append(n);return n;
+  };
+  add('path',{d:'M55 17V183H350',fill:'none',stroke:'#789089'});
+  [0,.5,1].forEach(v=>{
+    add('text',{x:48,y:187-166*v,'text-anchor':'end'},pct(v));
+    add('text',{x:55+284*v,y:203,'text-anchor':'middle'},num(max*v));
+  });
+  add('text',{x:198,y:226,'text-anchor':'middle'},'Model calls per query');
+  pts.forEach(m=>{
+    const dot=add('circle',{cx:55+284*m.calls_per_query/max,cy:183-166*m.recall['0.5'].rate,
+      r:6,fill:colors[methods.indexOf(m)]});
+    const title=document.createElementNS(ns,'title');title.textContent=m.method+' · '+pct(m.recall['0.5'].rate);
+    dot.append(title);
+  });
+  by('tradeoff').replaceChildren(svg,legend(pts.map(m=>[m.method,colors[methods.indexOf(m)]])));
+}
+function timeline(c) {
+  const section=el('div');section.append(el('h3',c.video),el('p',c.query));
+  [[c.truth,'Ground truth'],[c.prediction,'Prediction']].forEach(([bounds,label],i)=>{
+    const rail=el('div',null,'timeline');
+    if(bounds){
+      const s=el('div',null,'segment');s.style.left=100*bounds[0]/c.duration_sec+'%';
+      s.style.width=100*(bounds[1]-bounds[0])/c.duration_sec+'%';s.style.background=colors[i];rail.append(s);
+    }
+    if(i===0)c.sampled_during_target.forEach(t=>{
+      const n=el('i',null,'sample');n.style.left=100*t/c.duration_sec+'%';rail.append(n);
+    });
+    section.append(el('div',label+' · '+span(...(bounds||[]))),rail);
+  });
+  section.append(el('p',c.status+' · tIoU '+num(c.tiou,3)+' · '+c.calls+' calls · '+num(c.elapsed_sec)+' s'),
+    el('p',num(c.input_tokens)+' input tokens · '+num(c.output_tokens)+' output tokens · '+
+      num(c.boxes)+' observed boxes'+(c.warnings.length?' · '+c.warnings.join(', '):''),'muted'));
+  return section;
+}
+let report;
+function measurements() {
+  const q=by('search').value.toLowerCase().trim(), method=by('method').value;
+  const rows=report.rows.filter(r=>(!method||r.method===method)&&
+    (!q||(r.video+' '+r.query+' '+r.query_id).toLowerCase().includes(q)));
+  by('row-count').textContent=rows.length+' rows';
+  table('rows',['Query ID','Video','Target sentence','Method','Status','Duration (s)','Truth','Prediction','tIoU',
+    'Start error (s)','End error (s)','Calls','Input tokens','Output tokens','Frames','Wall time (s)','Issue'],
+    rows.map(r=>[r.query_id,r.video,r.query,r.method,r.status,num(r.duration_sec),span(r.truth_start,r.truth_end),
+    span(r.pred_start,r.pred_end),num(r.tiou,3),num(r.start_error),num(r.end_error),num(r.model_calls),
+    num(r.input_tokens),num(r.output_tokens),num(r.frames),num(r.elapsed_sec),r.error]));
+}
+function show(data) {
+  report=data;
+  const m=data.metadata, methods=data.methods, model=methods.slice(2);
+  by('report').hidden=false;
+  by('mode').textContent={reference:'Zero-call reference',mock:'Mock · synthetic outputs',gemini:'Gemini · live evaluation'}[m.mode]||m.mode;
+  by('mode').classList.toggle('mock',m.mode==='mock');
+  by('status').textContent=model.length?m.run_id+' · '+m.model:'All local queries · fixed intervals';
+  const focus=model[0]||methods[0];
+  by('kpis').replaceChildren(...[['Queries',m.queries],['Distinct videos',m.videos],['Annotation overruns',m.annotation_overruns],
+    [focus.method+' R@1 @ 0.5',pct(focus.recall['0.5'].rate)],['Recorded calls',methods.reduce((s,x)=>s+(x.calls??0),0)],
+    ['Frozen call ceiling',m.call_ceiling]].map(([label,value])=>{
+    const n=el('div',null,'kpi');n.append(el('strong',value),el('span',label,'muted'));return n;
+  }));
+  table('quality',['Method','Scored / planned','R@1 @ 0.3','R@1 @ 0.5','R@1 @ 0.7','Mean tIoU'],
+    methods.map(x=>[x.method,x.scored+' / '+x.planned,...thresholds.map(k=>{
+      const r=x.recall[k];return r.rate==null?'—':pct(r.rate)+' ('+r.hits+'/'+r.n+') ['+r.ci95.map(pct).join('–')+']';
+    }),num(x.mean_tiou,3)]));
+  by('recall').replaceChildren(...methods.map(bars));plot(methods);
+  const accounted = a => a.n ? num(a.total_known)+' ('+a.n+')' : '—';
+  table('efficiency',['Method','Intervals','Median start error (s)','Median end error (s)','Calls (known jobs)',
+    'Calls/hit @ 0.5','Input tokens (known jobs)','Output tokens (known jobs)','Request frames (known jobs)','Median wall time (s) / jobs'],
+    methods.map(x=>[x.method,x.intervals,num(x.median_start_error),num(x.median_end_error),
+    x.calls_n?num(x.calls)+' ('+x.calls_n+')':'—',num(x.calls_per_hit),accounted(x.input_tokens),
+    accounted(x.output_tokens),accounted(x.frames),x.latency_n?num(x.median_elapsed_sec)+' / '+x.latency_n:'—']));
+  by('reliability').replaceChildren(...methods.map(donut));
+  by('paired-panel').hidden=!model.length;
+  const p=data.paired;
+  by('paired').textContent=p?'B2 minus one-pass · '+num(p.recall_05_delta*100)+' percentage points R@1 @ 0.5 · '+
+    num(p.mean_tiou_delta,3)+' mean tIoU · '+p.improved+' improved, '+p.worsened+' worsened, '+p.tied+' tied across '+p.n+
+    ' queries.':'Available after both model methods score every frozen query.';
+  by('case-panel').hidden=!data.cases.length;by('cases').replaceChildren(...data.cases.map(timeline));
+  table('literature',['Method','Scope','R@1 @ 0.3','R@1 @ 0.5','R@1 @ 0.7','Mean tIoU'],
+    data.literature.map(x=>[x.method,x.scope,pct(x.r03),pct(x.r05),pct(x.r07),pct(x.mean_tiou)]));
+  by('provenance').textContent=m.timestamp_policy+' Largest overrun '+num(m.max_annotation_overrun_sec)+' s.';
+  by('config').textContent=JSON.stringify(m,null,2);
+  by('method').replaceChildren(new Option('All methods',''),...methods.map(x=>new Option(x.method,x.method)));
+  measurements();
+}
+async function read(url) {
+  const response=await fetch(url);
+  if(!response.ok)throw Error('The backend could not load the report.');
+  return response.json();
+}
+async function load() {
+  const embedded=by('embedded').textContent.trim();
+  if(embedded.startsWith('{')){show(JSON.parse(embedded));return;}
+  const {runs}=await read('/api/benchmark');
+  if(!runs.length){by('status').textContent='No benchmark reports have been generated yet.';return;}
+  by('runs').replaceChildren(...runs.map(id=>new Option(id,id)));
+  by('runs').value=runs.includes('reference')?'reference':runs[0];by('run-control').hidden=false;
+  let request=0;
+  async function select() {
+    const sequence=++request, base='/api/benchmark/'+encodeURIComponent(by('runs').value);
+    by('status').textContent='Loading report…';
+    try{
+      const data=await read(base);
+      if(sequence!==request)return;
+      show(data);
+      for(const [id,suffix] of [['json',''],['csv','/download/measurements.csv'],['html','/download/report.html']]){
+        by(id).href=base+suffix;by(id).hidden=false;
+      }
+    }catch(error){
+      if(sequence!==request)return;
+      by('status').textContent=error.message;by('report').hidden=true;
+      for(const id of ['json','csv','html'])by(id).hidden=true;
+    }
+  }
+  by('runs').addEventListener('change',select);await select();
+}
+by('print').addEventListener('click',()=>window.print());
+by('search').addEventListener('input',measurements);by('method').addEventListener('change',measurements);
+load().catch(error=>{by('status').textContent=error.message;});
+</script>
+</body>
+</html>

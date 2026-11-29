@@ -100,3 +100,29 @@ async def test_disabling_refinement_disables_both_boundary_passes(settings, asse
     assert model.calls == result.json()["usage"]["model_calls"] == 1
     activity = client.get("/jobs/" + job_id).json()["activity"]
     assert not any(e["details"].get("stage") == "refinement" for e in activity)
+
+
+def test_benchmark_publication_and_downloads(settings, tmp_path):
+    from shar.evaluation.charades import LIVE, fixed_rows, paired, publish, score
+
+    folder = tmp_path / "charades_benchmark" / "test-cohort"
+    folder.mkdir(parents=True)
+    query = dict(query_id="q0001", video="V", query="walk", duration_sec=10, truth=[2, 4])
+    rows = [*fixed_rows([query]), score(query, LIVE[0], "failed", None, model_calls=1)]
+    rows.append(score(query, LIVE[1], "pending", None))
+    report = publish(folder, {"run_id": "test-cohort"}, rows, [])
+    assert report["methods"][2]["recall"]["0.5"]["rate"] == 0
+    assert report["methods"][3]["recall"]["0.5"]["rate"] is None
+    assert report["paired"] is None
+    finished = [*rows[:-1], score(query, LIVE[1], "partial", [2, 4], model_calls=2)]
+    assert paired(finished)["improved"] == 1
+
+    client = TestClient(create_app(settings, analysis_root=tmp_path))
+    assert client.get("/benchmark").status_code == 200
+    assert client.get("/api/benchmark").json() == {"runs": ["test-cohort"]}
+    assert client.get("/api/benchmark/test-cohort").json() == report
+    for name in ("measurements.csv", "report.html"):
+        response = client.get(f"/api/benchmark/test-cohort/download/{name}")
+        assert response.status_code == 200
+        assert "attachment;" in response.headers["content-disposition"]
+    assert client.get("/api/benchmark/test-cohort/download/plan.json").status_code == 404
