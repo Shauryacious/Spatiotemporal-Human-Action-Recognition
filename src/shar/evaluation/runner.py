@@ -7,6 +7,8 @@ import numpy as np
 from shar.evaluation.metrics import joint_metrics, recognition_metrics, temporal_metrics
 from shar.schemas import ActionReport
 
+MOCK_BADGE = "MOCK DRY-RUN — NOT MEASURED ACCURACY"
+
 
 def evaluate(
     reports,
@@ -67,6 +69,8 @@ def evaluate(
             else None,
         },
     }
+    if any(report.provenance.get("mock_semantics") for report in reports):
+        result.update(is_mock=True, status_label=MOCK_BADGE)
     if not recognition_only:
         result["temporal"] = temporal_metrics(
             [(r.video_id, p) for r in mapped for p in r.predictions],
@@ -90,7 +94,7 @@ def read_reports(directory: Path):
     ]
 
 
-def freeze(output: Path, settings, manifest: Path, annotations: Path, extra=None):
+def freeze(output: Path, settings, manifest: Path, annotations: Path, extra=None, *, resume=False):
     output.mkdir(parents=True, exist_ok=True)
     record = {
         "config": settings.public(),
@@ -100,5 +104,10 @@ def freeze(output: Path, settings, manifest: Path, annotations: Path, extra=None
         "seed": settings.seed,
         **(extra or {}),
     }
-    (output / "manifest.json").write_text(json.dumps(record, indent=2))
+    path = output / "manifest.json"
+    if resume and path.exists():
+        if json.loads(path.read_text()) != record:
+            raise ValueError(f"Frozen experiment settings differ at {path}")
+    else:
+        path.write_text(json.dumps(record, indent=2))
     return record

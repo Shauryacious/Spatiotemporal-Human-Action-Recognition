@@ -28,4 +28,8 @@ class MLLMLocalizer:
         )
         observations = [d for track in response.tracks for d in track.samples]
         # Provider IDs are hypotheses. Re-associate locally with explicit gates.
-        return associate(observations)
+        tracks = associate(observations)
+        # Stable within a proposal so refinement requests can reuse cached responses.
+        for index, track in enumerate(tracks):
+            track.actor_id = f"{prediction.id}:actor:{index}"
+        return tracks

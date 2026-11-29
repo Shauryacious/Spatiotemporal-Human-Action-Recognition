@@ -77,6 +77,10 @@ class Pipeline:
         self.response_index = None
         self.saved = LocalArtifacts(settings.storage_root)
         self.last_call_key = None
+        self.trace_job_id = None
+        self.exchange_index = 0
+        self.exchange: dict = {}
+        self.request_stage_sec: dict[str, float] = {}
 
     def response_index_key(self):
         return f"run-responses/{self.resume_root_id}/index.json"
@@ -149,13 +153,28 @@ class Pipeline:
         error.retryable = False
         self.provider_blocked = error
 
+    def record_exchange(self, **update):
+        if self.trace_job_id:
+            self.exchange.update(updated_at=time.time(), **update)
+            self.saved.put(
+                f"run-exchanges/{self.trace_job_id}/{self.exchange_index:06d}.json",
+                json.dumps(self.exchange, default=str).encode(),
+            )
+
     async def infer(self, request):
+        started = time.monotonic()
         try:
             return await self._infer(request)
         except SharError as error:
+            if self.trace_job_id and self.exchange:
+                self.record_exchange(status="failed", error=error.public())
             if self.settings.require_retry_approval and not isinstance(error, Cancelled):
                 self.require_decision(request, error)
             raise
+        finally:
+            self.request_stage_sec[request.task] = (
+                self.request_stage_sec.get(request.task, 0.0) + time.monotonic() - started
+            )
 
     def refinement_decision(self, reason):
         if (
@@ -279,7 +298,17 @@ class Pipeline:
 
     async def _infer(self, request):
         self.check()
+        request.use_master_prompt = self.settings.use_master_prompt
         request.prompt = prompts.build(request)
+        if self.trace_job_id:
+            self.exchange_index += 1
+            self.exchange = {}
+            self.record_exchange(
+                task=request.task,
+                prompt=request.prompt,
+                interval_sec=[request.start_sec, request.end_sec],
+                status="preparing",
+            )
         if (
             len(request.frames) > self.settings.max_frames
             or sum(len(f.jpeg) for f in request.frames) > self.settings.max_request_bytes
@@ -297,6 +326,7 @@ class Pipeline:
         cached = self.saved_response(key)
         cached = cached or self.cache.get(key)
         if cached is not None:
+            self.record_exchange(status="cached", response=cached["payload"], model=cached["model"])
             self.progress("model", f"Using cached {request.task} response")
             self.usage.cache_hits += 1
             if self.resolved_models and cached["model"] not in self.resolved_models:
@@ -343,7 +373,26 @@ class Pipeline:
                 timeout = min(
                     self.settings.call_timeout_sec, self.budget.deadline - time.monotonic()
                 )
+                if self.trace_job_id and attempt:
+                    self.exchange_index += 1
+                    self.exchange = {
+                        "task": request.task,
+                        "prompt": request.prompt,
+                        "interval_sec": [request.start_sec, request.end_sec],
+                    }
+                self.record_exchange(status="submitted", call=self.usage.model_calls)
                 response = await asyncio.wait_for(self._infer_guarded(request), timeout)
+                self.record_exchange(
+                    status="received",
+                    response=(
+                        response.payload.model_dump(mode="json")
+                        if hasattr(response.payload, "model_dump")
+                        else response.payload
+                    ),
+                    model=response.model,
+                    finish_reason=response.finish_reason,
+                    usage=response.usage.model_dump(),
+                )
                 self.check()
                 if self.resolved_models and response.model not in self.resolved_models:
                     raise SharError("MODEL_DRIFT", "Resolved model version changed within the job")
@@ -429,6 +478,10 @@ class Pipeline:
         self, asset, query: str, job_id: str | None = None, interval=None, track_only=False
     ) -> ActionReport:
         started = time.monotonic()
+        self.trace_job_id = job_id
+        if job_id:
+            existing = self.saved.path(f"run-exchanges/{job_id}").glob("*.json")
+            self.exchange_index = max((int(path.stem) for path in existing), default=0)
         self.scope, self.video_hash = asset.owner_id, asset.sha256
         path = self.settings.storage_root / asset.managed_uri
         coverage = Coverage()
@@ -531,7 +584,7 @@ class Pipeline:
                         total=len(segments),
                     )
                 except SharError as exc:
-                    if isinstance(exc, Cancelled):
+                    if isinstance(exc, Cancelled) or exc.code == "MODEL_DRIFT":
                         raise
                     last_error = exc
                     coverage.failed_intervals.append((a, b))
@@ -556,7 +609,6 @@ class Pipeline:
                         "PROVIDER_DAILY_QUOTA",
                         "PROVIDER_QUOTA_EXHAUSTED",
                         "NATIVE_VIDEO_CONFIG",
-                        "MODEL_DRIFT",
                     }:
                         raise
             if not coverage.analyzed_intervals:
@@ -647,7 +699,7 @@ class Pipeline:
                         actor_tracks,
                         dense,
                         self.infer,
-                        None,
+                        localizer if self.settings.refine_with_spatial_evidence else None,
                         self.settings.model_copy(
                             update={
                                 "boundary_calls": max(
@@ -734,11 +786,12 @@ class Pipeline:
                     "provider": self.settings.provider,
                     "model": self.settings.model,
                     "resolved_models": sorted(self.resolved_models),
-                    "prompt_version": prompts.version_hash(),
+                    "prompt_version": prompts.version_hash(self.settings.use_master_prompt),
                     "config_hash": self.settings.fingerprint(),
                     "config": self.settings.public(),
                     "video_sha256": asset.sha256,
                     "elapsed_sec": time.monotonic() - started,
+                    "request_stage_sec": dict(self.request_stage_sec),
                     "code_version": "0.1.0",
                     "sampling_manifests": self.manifests,
                     "mock_semantics": self.settings.provider == "mock",

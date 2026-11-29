@@ -1,0 +1,22 @@
+# Load the Gemini environment explicitly only after approving a run.
+provider: mock
+model: fixture-v1
+input_strategy: frames
+coarse_fps: 1
+fine_fps: 4
+window_sec: 30
+overlap_sec: 5
+max_frames: 32
+max_candidates: 2
+max_calls: 8
+max_rounds: 1
+boundary_calls: 1
+enable_boundary_search: false
+enable_spatial: true
+enable_refinement: true
+refine_with_spatial_evidence: true
+provider_max_attempts: 1
+require_retry_approval: true
+cache_ttl_sec: 86400
+storage_root: outputs/pilot_runtime
+seed: 0

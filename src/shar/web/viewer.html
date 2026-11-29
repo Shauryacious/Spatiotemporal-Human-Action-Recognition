@@ -6,9 +6,29 @@
 <title>SHAR - Video analysis</title>
 <style>
 :root{color-scheme:dark;--bg:#0d1117;--panel:#151b23;--line:#303b49;--text:#edf2f7;--muted:#9aa8b8;--accent:#4f8bd6;--accent-2:#78b784;--danger:#dd6b6b;--shadow:0 18px 60px rgba(0,0,0,.28);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(180deg,#101722 0,#0d1117 240px);letter-spacing:0}button,input,textarea{font:inherit;color:inherit}button{border:0;cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}a{color:#9fc7ff}.app{min-height:100vh;display:grid;grid-template-columns:280px minmax(0,1fr)}.sidebar{position:sticky;top:0;height:100vh;background:#111821;border-right:1px solid var(--line);padding:18px;transition:transform .2s ease}.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.logo{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#4f8bd6,#78b784);display:grid;place-items:center;font-weight:800;color:#08111a}.brand strong{display:block}.brand span{display:block;color:var(--muted);font-size:12px}.nav{display:grid;gap:6px}.nav button,.icon-btn{background:transparent;border:1px solid transparent;border-radius:8px;color:var(--muted);min-height:40px}.nav button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px}.nav button:hover,.nav button.active,.icon-btn:hover{background:#1a2330;color:var(--text);border-color:#2b394b}.nav svg,.icon-btn svg{width:18px;height:18px}.side-note{position:absolute;left:18px;right:18px;bottom:18px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:14px}.main{min-width:0}.topbar{height:64px;display:flex;align-items:center;gap:14px;padding:0 26px;border-bottom:1px solid rgba(48,59,73,.72);backdrop-filter:blur(12px);background:rgba(13,17,23,.72);position:sticky;top:0;z-index:5}.icon-btn{width:40px;display:grid;place-items:center}.title{min-width:0}.title h1{font-size:20px;margin:0}.title p{margin:1px 0 0;color:var(--muted);font-size:13px}.status-pill{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;white-space:nowrap}.dot{width:8px;height:8px;border-radius:50%;background:var(--accent-2)}.content{padding:26px;max-width:1180px}.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:20px;align-items:start}.panel{background:rgba(21,27,35,.96);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}.panel-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}.panel-head h2{font-size:16px;margin:0}.panel-head p{margin:3px 0 0;color:var(--muted);font-size:13px}.panel-body{padding:20px}.field{display:grid;gap:7px;margin-bottom:15px}.field label,.check span{font-weight:650;font-size:13px}.hint{color:var(--muted);font-size:12px}.field input,.field textarea{width:100%;border:1px solid #3a4656;background:#0e141c;border-radius:7px;padding:10px 11px;outline:none}.field textarea{min-height:118px;resize:vertical}.field input:focus,.field textarea:focus{border-color:#6ea4e9;box-shadow:0 0 0 3px rgba(79,139,214,.18)}.checks{display:grid;grid-template-columns:1fr 1fr;gap:10px}.check{display:flex;align-items:center;gap:10px;background:#101720;border:1px solid #303b49;border-radius:8px;padding:11px}.check input{accent-color:var(--accent);width:16px;height:16px}.actions-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.primary,.secondary,.danger{min-height:40px;border-radius:7px;padding:0 14px;display:inline-flex;align-items:center;gap:8px}.primary{background:var(--accent);color:white}.secondary{background:#202b39;color:var(--text);border:1px solid #394657}.danger{background:rgba(221,107,107,.14);color:#ffd6d6;border:1px solid rgba(221,107,107,.35)}#stage{position:relative;background:#070a0f;border-radius:8px;overflow:hidden;min-height:260px}video{width:100%;max-height:560px;display:block;background:#070a0f}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#timeline{height:34px;position:relative;background:#0e141c;border:1px solid #303b49;border-radius:7px;margin:14px 0;overflow:hidden}#timeline button{position:absolute;height:24px;top:4px;padding:0;border-radius:5px;background:#6ea4e9;min-width:3px}#actions{display:grid;gap:8px;margin-top:12px}#actions button{width:100%;text-align:left;background:#101720;border:1px solid #303b49;border-radius:7px;padding:11px;color:var(--text)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0e141c;border:1px solid #303b49;border-radius:8px;padding:14px;max-height:360px;overflow:auto}.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.callout{border-left:3px solid var(--accent);background:#121a25;padding:12px 14px;border-radius:0 7px 7px 0;color:#c9d6e4}.sidebar-closed .app{grid-template-columns:0 minmax(0,1fr)}.sidebar-closed .sidebar{transform:translateX(-100%);padding-left:0;padding-right:0;overflow:hidden}.sidebar-closed .side-note,.sidebar-closed .brand,.sidebar-closed .nav{visibility:hidden}@media (max-width:900px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:20;width:280px;box-shadow:var(--shadow)}body:not(.sidebar-open) .sidebar{transform:translateX(-100%)}.content{padding:18px}.grid,.split{grid-template-columns:1fr}.status-pill{display:none}.topbar{padding:0 16px}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(180deg,#101722 0,#0d1117 240px);letter-spacing:0}button,input,textarea{font:inherit;color:inherit}button{border:0;cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}a{color:#9fc7ff}.app{min-height:100vh;display:grid;grid-template-columns:280px minmax(0,1fr)}.sidebar{position:sticky;top:0;height:100vh;background:#111821;border-right:1px solid var(--line);padding:18px;transition:transform .2s ease}.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.logo{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#4f8bd6,#78b784);display:grid;place-items:center;font-weight:800;color:#08111a}.brand strong{display:block}.brand span{display:block;color:var(--muted);font-size:12px}.nav{display:grid;gap:6px}.nav button,.icon-btn{background:transparent;border:1px solid transparent;border-radius:8px;color:var(--muted);min-height:40px}.nav button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px}.nav button:hover,.nav button.active,.icon-btn:hover{background:#1a2330;color:var(--text);border-color:#2b394b}.nav svg,.icon-btn svg{width:18px;height:18px}.side-note{position:absolute;left:18px;right:18px;bottom:18px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:14px}.main{min-width:0}.topbar{height:64px;display:flex;align-items:center;gap:14px;padding:0 26px;border-bottom:1px solid rgba(48,59,73,.72);backdrop-filter:blur(12px);background:rgba(13,17,23,.72);position:sticky;top:0;z-index:5}.icon-btn{width:40px;display:grid;place-items:center}.title{min-width:0}.title h1{font-size:20px;margin:0}.title p{margin:1px 0 0;color:var(--muted);font-size:13px}.status-pill{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;white-space:nowrap}.dot{width:8px;height:8px;border-radius:50%;background:var(--accent-2)}.content{padding:26px;max-width:1180px}.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:20px;align-items:start}.panel{background:rgba(21,27,35,.96);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}.panel-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}.panel-head h2{font-size:16px;margin:0}.panel-head p{margin:3px 0 0;color:var(--muted);font-size:13px}.panel-body{padding:20px}.field{display:grid;gap:7px;margin-bottom:15px}.field label,.check span{font-weight:650;font-size:13px}.hint{color:var(--muted);font-size:12px}.field input,.field textarea{width:100%;border:1px solid #3a4656;background:#0e141c;border-radius:7px;padding:10px 11px;outline:none}.field textarea{min-height:118px;resize:vertical}.field input:focus,.field textarea:focus{border-color:#6ea4e9;box-shadow:0 0 0 3px rgba(79,139,214,.18)}.checks{display:grid;grid-template-columns:1fr 1fr;gap:10px}.check{display:flex;align-items:center;gap:10px;background:#101720;border:1px solid #303b49;border-radius:8px;padding:11px}.check input{accent-color:var(--accent);width:16px;height:16px}.actions-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.primary,.secondary,.danger{min-height:40px;border-radius:7px;padding:0 14px;display:inline-flex;align-items:center;gap:8px}.primary{background:var(--accent);color:white}.secondary{background:#202b39;color:var(--text);border:1px solid #394657}.danger{background:rgba(221,107,107,.14);color:#ffd6d6;border:1px solid rgba(221,107,107,.35)}:is(#stage,#history-stage){position:relative;background:#070a0f;border-radius:8px;overflow:hidden;min-height:260px}video{width:100%;max-height:560px;display:block;background:#070a0f}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}:is(#timeline,#history-timeline){height:34px;position:relative;background:#0e141c;border:1px solid #303b49;border-radius:7px;margin:14px 0;overflow:hidden}:is(#timeline,#history-timeline) button{position:absolute;height:24px;top:4px;padding:0;border-radius:5px;background:#6ea4e9;min-width:3px}:is(#actions,#history-actions){display:grid;gap:8px;margin-top:12px}:is(#actions,#history-actions) button{width:100%;text-align:left;background:#101720;border:1px solid #303b49;border-radius:7px;padding:11px;color:var(--text)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0e141c;border:1px solid #303b49;border-radius:8px;padding:14px;max-height:360px;overflow:auto}.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.callout{border-left:3px solid var(--accent);background:#121a25;padding:12px 14px;border-radius:0 7px 7px 0;color:#c9d6e4}.sidebar-closed .app{grid-template-columns:0 minmax(0,1fr)}.sidebar-closed .sidebar{transform:translateX(-100%);padding-left:0;padding-right:0;overflow:hidden}.sidebar-closed .side-note,.sidebar-closed .brand,.sidebar-closed .nav{visibility:hidden}@media (max-width:900px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:20;width:280px;box-shadow:var(--shadow)}body:not(.sidebar-open) .sidebar{transform:translateX(-100%)}.content{padding:18px}.grid,.split{grid-template-columns:1fr}.status-pill{display:none}.topbar{padding:0 16px}}
 
 .pipeline{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}.pipeline h3{margin:0 0 8px;font-size:15px}.pipeline progress{width:100%;height:12px;accent-color:var(--accent)}.pipeline ol{padding-left:22px;font-size:13px}.pipeline li{padding:4px;color:var(--muted)}.pipeline li[data-state="active"]{color:#9fc7ff;font-weight:700}.pipeline li[data-state="done"]{color:#78e0a0}.pipeline li[data-state="failed"]{color:var(--danger);font-weight:700}.activity{max-height:200px;overflow:auto;padding-left:20px;font-size:12px;color:var(--muted)}
+.nav a{display:flex;align-items:center;min-height:40px;padding:10px 12px;color:var(--muted);text-decoration:none;border:1px solid transparent;border-radius:8px}
+.nav a:hover,.nav a:focus-visible{background:#1a2330;color:var(--text);border-color:#2b394b}
+.review-flow{padding-left:1.6rem;margin:16px 0;color:var(--text)}.review-flow li{padding:4px 0}.review-flow span{display:block;color:var(--muted);font-size:12px}
+.audit {margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.audit h3 {margin:0 0 10px}.audit dt {font-size:12px;color:var(--muted)}
+.audit dd {margin:0 0 9px;white-space:pre-wrap;overflow-wrap:anywhere}
+.audit details {padding:8px 0;border-top:1px solid var(--line)}
+.timeline-grid{display:grid;grid-template-columns:minmax(5rem, 23%) minmax(0,1fr);gap:0 .5rem;align-items:start}.timeline-grid :is(#timeline,#history-timeline){margin:0 0 10px;background:repeating-linear-gradient(to bottom,#101923 0 31px,#283747 31px 32px)}.timeline-grid :is(#timeline,#history-timeline):empty{min-height:34px}.timeline-labels div{height:32px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;padding-top:6px}.run-events li{padding:.35rem 0}.run-events time{color:var(--muted);font-size:12px}
+:is(#timelineTicks,#history-timelineTicks) {display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+:is(#timeline,#history-timeline) .box-mark {height:8px;width:8px;min-width:8px;transform:translateX(-50%);border:1px solid #101720;border-radius:50%;z-index:2}
+:is(#timeline,#history-timeline) .playhead {position:absolute;top:0;bottom:0;width:1px;background:white;pointer-events:none;z-index:3}
+:is(#timeline,#history-timeline) .action-bar {color:#0b1720;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline:4px;font-size:11px;font-weight:700}
+:is(#timeline,#history-timeline) button:focus-visible {outline:2px solid white;outline-offset:1px;z-index:4}
+[hidden]{display:none!important}
+.history-access{max-width:32rem;margin:1rem 0}.history-access .actions-row{margin-top:.65rem}
+.history-card{display:grid;gap:.25rem;text-align:left;padding:14px;overflow-wrap:anywhere}
+.history-card[aria-expanded="true"]{border-color:var(--accent);background:#23364a}
+@media(max-width:620px){#view-history .panel-head{align-items:flex-start;flex-wrap:wrap}}
+
+.history-card .hint:last-child{margin-top:2px}.history-inline{margin:0 0 .4rem}.history-inline .panel-head{padding:14px 18px}
 </style>
 </head>
 <body class="sidebar-open">
@@ -20,6 +40,7 @@
       <button data-view="history">History</button>
       <button data-view="stream"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M5 12a7 7 0 0 1 7-7M5 12a7 7 0 0 0 7 7M19 12a7 7 0 0 0-7-7M19 12a7 7 0 0 1-7 7"/></svg>Streams</button>
       <button data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a8 8 0 0 0 .1-6M4.5 9a8 8 0 0 0 .1 6M8.6 4.8a8 8 0 0 1 6.8 0M15.4 19.2a8 8 0 0 1-6.8 0"/></svg>Settings</button>
+      <a href="/analysis">Analysis &amp; Research</a>
     </nav>
     <p class="side-note">Provider keys stay on the backend. Browser settings store only this app's API URL and bearer token.</p>
   </aside>
@@ -34,8 +55,8 @@
         <div class="grid">
           <div class="panel"><div class="panel-head"><div><h2>Run analysis</h2><p>Upload a video and describe the actions to find.</p></div></div><div class="panel-body">
             <div class="field"><label for="file">Video file</label><input id="file" type="file" accept="video/*"></div>
-            <div class="field"><label for="query">Action query</label><textarea id="query" aria-describedby="queryHint" required placeholder="Find people walking, and identify when each action occurs."></textarea><span class="hint" id="queryHint">Required: type the action you want to find. The example above is a placeholder.</span></div>
-            <div class="checks"><label class="check"><input id="spatial" type="checkbox"><span>Localize actors</span></label><label class="check"><input id="refine" type="checkbox"><span>Refine boundaries</span></label></div>
+            <div class="field"><label for="query">Focus on an action (optional)</label><textarea id="query" aria-describedby="queryHint" maxlength="4000" placeholder="For example, focus on when someone picks up a camera."></textarea><span class="hint" id="queryHint">Leave blank to find visible human actions. The built-in prompt asks for actions, timestamps, and actor boxes when localization is enabled.</span></div>
+            <div class="checks"><label class="check"><input id="spatial" type="checkbox" checked><span>Localize actors</span></label><label class="check"><input id="refine" type="checkbox"><span>Refine boundaries</span></label></div>
             <p class="hint">Recognition uses one call per video window. Refinement and actor localization each use at most one additional call per detected action. Failures stop for your decision; no automatic retries.</p>
             <div class="field"><label for="maxCalls">Maximum new model calls for this run</label><input id="maxCalls" type="number" min="1" max="100" value="3"><span class="hint">The run stops at this limit and preserves completed work. Failed requests may still count toward your provider quota.</span></div>
             <div class="actions-row"><button class="primary" id="start">Analyze video</button><button class="danger" id="cancel" disabled>Cancel</button></div>
@@ -49,22 +70,40 @@
               <p id="currentActivity" role="status" aria-live="polite"></p>
               <details open><summary>Recent activity</summary><ul class="activity" id="activity"></ul></details>
             </section>
+            <section class="audit" id="runAudit" hidden><h3>Run record</h3><dl id="auditInput"></dl>
+              <p id="auditText"></p><details><summary>Final output JSON</summary><pre id="auditJSON"></pre></details>
+              <details id="exchangePanel"><summary>Model requests and responses</summary><div id="auditExchanges"></div></details>
+            </section>
             <section id="retryDecision" class="callout" hidden aria-live="polite"></section>
           </div></div>
-          <div class="panel"><div class="panel-head"><div><h2>Review</h2><p>Action labels, confidence, actor boxes and temporal intervals.</p></div><a id="download" hidden>Download JSON</a></div><div class="panel-body">
+          <div class="panel" id="analysisReview"><div class="panel-head"><div><h2>Review</h2><p>Action labels, confidence, actor boxes and temporal intervals.</p></div><a id="download" hidden>Download JSON</a></div><div class="panel-body">
             <div id="stage"><video id="video" controls preload="metadata"></video><canvas id="overlay"></canvas></div>
-            <p class="hint" id="previewStatus" role="status">Choose a video to preview it here.</p><p id="resultSummary" role="status"></p><p id="playbackStatus" class="hint" aria-live="off"></p>
-            <h3>Temporal localisation</h3><div id="timeline" aria-label="Action intervals"></div><div id="actions"></div>
+            <ol id="reviewFlow" class="review-flow" aria-label="Run walkthrough" hidden></ol><p class="hint" id="previewStatus" role="status">Choose a video to preview it here.</p><p id="resultSummary" role="status"></p><p id="playbackStatus" class="hint" aria-live="off"></p>
+            <h3>Action and box timeline</h3>
+            <label><input id="showBoxes" type="checkbox" checked> Show observed boxes</label>
+            <p class="hint">Select an action bar to seek to its start, or a dot to pause on an observed box.</p>
+            <div class="timeline-grid"><span class="hint">Action</span><div id="timelineTicks" aria-hidden="true"></div><div id="timelineLabels" class="timeline-labels"></div><div id="timeline" aria-label="Action intervals"></div></div><div id="actions"></div>
             <p class="hint">Confidence is a model estimate, not a calibrated probability. Boxes appear within 0.125 s of observed frames; gaps are not interpolated.</p>
             <details><summary>Analysis diagnostics</summary><pre id="details"></pre></details>
           </div></div>
         </div>
       </section>
       <section class="view" id="view-history">
-        <div class="panel"><div class="panel-head"><div><h2>Run history</h2><p>Saved analyses, including failed and cancelled runs. Available within the server retention period.</p></div><button class="secondary" id="refreshHistory">Refresh</button></div>
-          <div class="panel-body"><p id="historyStatus" role="status"></p><div id="historyList" style="display:grid;gap:12px"></div><button class="secondary" id="moreHistory" hidden>Load more</button></div>
+        <div class="panel"><div class="panel-head"><div><h2>Saved runs</h2><p>Open a run to review its clip, activity, and results.</p></div><div class="actions-row"><button class="secondary" id="refreshHistory">Refresh</button></div></div>
+          <div class="panel-body"><p id="historyStatus" role="status"></p>
+            <form id="historyAccess" class="history-access" hidden>
+              <div class="field"><label for="historyToken">App access token</label><input id="historyToken" type="password" autocomplete="off" required aria-describedby="historyTokenHelp"><span class="hint" id="historyTokenHelp">Use the same app token you use in Settings.</span></div>
+              <button class="primary" id="historySignIn" type="submit">Unlock history</button>
+            </form>
+            <div id="historyList" style="display:grid;gap:12px"></div><button class="secondary" id="moreHistory" hidden>Load more</button></div>
         </div>
-        <div class="panel" id="historyDetail" hidden style="margin-top:20px"><div class="panel-head"><h2>Run details</h2><button class="secondary" id="reviewRun" hidden>Open in Review</button></div><div class="panel-body"><section id="historyRetry" class="callout" hidden></section><pre id="historyData"></pre><h3>Result</h3><pre id="historyResult"></pre><a id="historyDownload" hidden>Download run details</a></div></div>
+        <div class="history-inline" id="historyDetail" hidden aria-live="polite"><div id="historyPlayback"></div>
+          <div class="panel"><div class="panel-head"><h2>Run details</h2><a id="historyDownload" hidden>Download run details</a></div>
+          <div class="panel-body"><section id="historyRetry" class="callout" hidden></section><h3>Run activity</h3>
+          <ol id="historyEvents" class="run-events"></ol>
+          <details><summary>Model requests and responses</summary><div id="historyExchanges"></div></details>
+          <details><summary>Run details JSON</summary><pre id="historyData"></pre></details>
+          <details><summary>Result JSON</summary><pre id="historyResult"></pre></details></div></div></div>
       </section>
       <section class="view" id="view-stream">
         <div class="panel"><div class="panel-head"><div><h2>Stream events</h2><p>Start a registered source with the stream CLI, then monitor its session.</p></div></div><div class="panel-body">
@@ -121,9 +160,10 @@ function showProgress(stage,message,state={}){
   $('checkpoints').replaceChildren();
   for(const [i,[key,label]] of stages.entries()){
     const li=document.createElement('li');
-    const skipped=(key==='localization'&&!$('spatial').checked)||(key==='refinement'&&!$('refine').checked);
+    const optional=key==='localization'||key==='refinement';
+    const skipped=(key==='localization'&&!$('spatial').checked)||(key==='refinement'&&!$('refine').checked)||(finished&&optional&&!activity.some(e=>e.details?.stage===key));
     li.dataset.state=skipped?'skipped':finished||i<index?'done':i===index?(state.status==='cancelled'?'cancelled':stopped?'failed':'active'):'pending';
-    li.textContent=`${li.dataset.state==='done'?'✓ ':li.dataset.state==='active'?'● ':li.dataset.state==='failed'?'× ':''}${label}${skipped?' (disabled)':''}`;
+    li.textContent=`${li.dataset.state==='done'?'✓ ':li.dataset.state==='active'?'● ':li.dataset.state==='failed'?'× ':''}${label}${skipped?' (skipped)':''}`;
     if(li.dataset.state==='active')li.setAttribute('aria-current','step');
     $('checkpoints').append(li);
   }
@@ -141,22 +181,23 @@ function showProgress(stage,message,state={}){
 }
 setInterval(()=>{if(lastState&&!['succeeded','partial','failed','cancelled'].includes(lastState.status))showProgress(lastState.stage,null,lastState)},1000);
 function apiURL(path){const base=$('apiBase').value.trim().replace(/\/$/,'');return base?base+path:path}
-async function api(path,options={}){const headers={...options.headers};if($('token').value.trim())headers.Authorization='Bearer '+$('token').value.trim();const r=await fetch(apiURL(path),{...options,headers});if(!r.ok){let e={};try{e=await r.json()}catch{}throw Error((e.error?.message||JSON.stringify(e.detail)||r.statusText)+(e.error?.retry_at?' Try again after '+new Date(e.error.retry_at*1000).toLocaleString()+'.':''))}return r.json()}
-document.querySelectorAll('.nav button').forEach(button=>button.onclick=()=>{document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));button.classList.add('active');document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('view-'+button.dataset.view).classList.add('active');const titles={analyze:['Video analysis','Analyze actions across time and inspect temporal evidence.'],history:['Run history','Inspect saved runs, settings, activity and results.'],stream:['Stream monitor','Follow live revisions and preview observations.'],settings:['Settings','Configure connection details and backend key setup.']};$('pageTitle').textContent=titles[button.dataset.view][0];$('pageSub').textContent=titles[button.dataset.view][1];if(button.dataset.view==='history')loadHistory()});
+async function api(path,options={}){const headers={...options.headers};if($('token').value.trim())headers.Authorization='Bearer '+$('token').value.trim();const r=await fetch(apiURL(path),{...options,headers});if(!r.ok){let e={};try{e=await r.json()}catch{}throw Object.assign(new Error((e.error?.message||JSON.stringify(e.detail)||r.statusText)+(e.error?.retry_at?' Try again after '+new Date(e.error.retry_at*1000).toLocaleString()+'.':'')),{status:r.status})}return r.json()}
+document.querySelectorAll('.nav button').forEach(button=>button.onclick=()=>{document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));button.classList.add('active');document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('view-'+button.dataset.view).classList.add('active');const titles={analyze:['Video analysis','Analyze actions across time and inspect temporal evidence.'],history:['Run history','Inspect saved runs, settings, activity and results.'],stream:['Stream monitor','Follow live revisions and preview observations.'],settings:['Settings','Configure connection details and backend key setup.']};$('pageTitle').textContent=titles[button.dataset.view][0];$('pageSub').textContent=titles[button.dataset.view][1];if(button.dataset.view==='history')loadHistory();else historyGet('video')?.pause()});
 $('menu').onclick=()=>{if(matchMedia('(max-width:900px)').matches)document.body.classList.toggle('sidebar-open');else document.body.classList.toggle('sidebar-closed')};
 $('saveSettings').onclick=()=>{localStorage.setItem('shar.settings',JSON.stringify({apiBase:$('apiBase').value.trim(),token:$('token').value.trim()}));$('settingsStatus').textContent='Settings saved in this browser.'};
 $('clearSettings').onclick=()=>{$('apiBase').value='';$('token').value='';localStorage.removeItem('shar.settings');$('settingsStatus').textContent='Settings cleared.'};
 $('testConnection').onclick=async()=>{ $('settingsStatus').textContent='Checking authentication and analysis readiness...';try{const h=await api('/connection');$('settingsStatus').textContent=h.provider==='mock'?'Connection ready. Mock mode is active: no real actions will be detected. Configure Gemini on the server and worker for real analysis.':`Connection ready. Provider: ${h.provider}; model: ${h.model}. Provider credentials and quota are checked when analysis runs.`}catch(e){$('settingsStatus').textContent='Analysis connection unavailable: '+e.message}};
 $('recheckProvider').onclick=async()=>{try{await api('/connection/recheck',{method:'POST'});$('settingsStatus').textContent='Saved quota pause cleared. Analyze again to verify your updated provider access.'}catch(e){$('settingsStatus').textContent=e.message}};
-function clearResults(){report=null;$('retryDecision').hidden=true;$('resultSummary').textContent='';$('playbackStatus').textContent='';$('actions').replaceChildren();$('timeline').replaceChildren();$('details').textContent='';$('download').hidden=true;if(resultURL){URL.revokeObjectURL(resultURL);resultURL=null}}
-$('file').onchange=()=>{clearResults();lastState=null;$('pipeline').hidden=true;if(mediaURL){URL.revokeObjectURL(mediaURL);mediaURL=null}const file=$('file').files[0];if(file){mediaURL=URL.createObjectURL(file);$('video').src=mediaURL;$('previewStatus').textContent='Loading preview...';setStatus($('query').value.trim()?'Video selected. Ready to analyze.':'Video selected. Enter an action query to start.')}else{$('video').removeAttribute('src');$('video').load();$('previewStatus').textContent='Choose a video to preview it here.'}};
+let auditRun={};
+function clearResults(){report=null;auditRun={};$('reviewFlow').hidden=true;$('runAudit').hidden=true;$('auditExchanges').textContent='Model exchanges will appear after a request is recorded.';$('timelineTicks').replaceChildren();$('timelineLabels').replaceChildren();$('retryDecision').hidden=true;$('resultSummary').textContent='';$('playbackStatus').textContent='';$('actions').replaceChildren();$('timeline').replaceChildren();$('details').textContent='';$('download').hidden=true;if(resultURL){URL.revokeObjectURL(resultURL);resultURL=null}}
+$('file').onchange=()=>{clearResults();lastState=null;$('pipeline').hidden=true;if(mediaURL){URL.revokeObjectURL(mediaURL);mediaURL=null}const file=$('file').files[0];if(file){mediaURL=URL.createObjectURL(file);$('video').src=mediaURL;$('previewStatus').textContent='Loading preview...';setStatus('Video selected. Ready to analyze.')}else{$('video').removeAttribute('src');$('video').load();$('previewStatus').textContent='Choose a video to preview it here.'}};
 $('video').onloadedmetadata=()=>{$('previewStatus').textContent='Preview ready.'};
 $('video').onerror=()=>{$('previewStatus').textContent='This browser could not play the video. You can still try analysis; the server checks whether it can decode the file.'};
 function setBusy(busy){$('start').disabled=busy;for(const id of ['file','query','spatial','refine','maxCalls'])$(id).disabled=busy;if(!busy)$('cancel').disabled=true}
 
-$('start').onclick=async()=>{try{if(!$('file').files[0]){$('file').focus();throw Error('Choose a video file to analyze.')}if(!$('query').value.trim()){$('query').focus();throw Error('Enter an action query, such as “Find people walking”. The example text is only a placeholder.')}if(!$('maxCalls').checkValidity()){$('maxCalls').reportValidity();return}setBusy(true);clearResults();job=null;$('runId').textContent='';lastState=null;runStarted=Date.now();showProgress('upload','Checking analysis availability…');setStatus('Checking provider availability...');await api('/connection');showProgress('upload','Uploading video and validating metadata on the server…');setStatus('Uploading video...');const form=new FormData();form.append('file',$('file').files[0]);const asset=await api('/videos',{method:'POST',body:form});showProgress('queued','Video validated. Submitting analysis job…');const queued=await api('/localize',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({video_id:asset.video_id,prompt:$('query').value.trim(),enable_spatial:$('spatial').checked,enable_refinement:$('refine').checked,max_model_calls:Number($('maxCalls').value)})});job=queued.job_id;$('runId').textContent='Run ID: '+job;$('cancel').disabled=false;await refresh()}catch(e){lastState=null;setStatus(e.message);if(!$('pipeline').hidden){$('progressTitle').textContent='Analysis interrupted';$('currentActivity').textContent=e.message;$('workProgress').hidden=true}setBusy(false)}};
+$('start').onclick=async()=>{try{if(!$('file').files[0]){$('file').focus();throw Error('Choose a video file to analyze.')}if(!$('maxCalls').checkValidity()){$('maxCalls').reportValidity();return}setBusy(true);clearResults();showAudit({filename:$('file').files[0].name,request:{prompt:$('query').value.trim()},config:{max_calls:Number($('maxCalls').value)},status:'Preparing upload'});job=null;$('runId').textContent='';lastState=null;runStarted=Date.now();showProgress('upload','Checking analysis availability…');setStatus('Checking provider availability...');const connection=await api('/connection');showAudit({...auditRun,config:{...auditRun.config,model:connection.model},status:'Uploading'});showProgress('upload','Uploading video and validating metadata on the server…');setStatus('Uploading video...');const form=new FormData();form.append('file',$('file').files[0]);const asset=await api('/videos',{method:'POST',body:form});showProgress('queued','Video validated. Submitting analysis job…');const queued=await api('/localize',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({video_id:asset.video_id,prompt:$('query').value.trim(),enable_spatial:$('spatial').checked,enable_refinement:$('refine').checked,max_model_calls:Number($('maxCalls').value)})});job=queued.job_id;auditRun.created_at=Date.now()/1000;$('runId').textContent='Run ID: '+job;$('cancel').disabled=false;await refresh()}catch(e){lastState=null;setStatus(e.message);if(!$('runAudit').hidden)showAudit({...auditRun,status:'Interrupted',error_message:e.message});if(!$('pipeline').hidden){$('progressTitle').textContent='Analysis interrupted';$('currentActivity').textContent=e.message;$('workProgress').hidden=true}setBusy(false)}};
 let refreshing=false;
-async function refresh(){if(refreshing)return;refreshing=true;clearTimeout(poll);try{const state=await api('/jobs/'+job);lastState=state;showProgress(state.stage,null,state);renderDecision('retryDecision',state);setStatus(state.status+' / '+state.stage+' / '+state.calls+' model calls');if(state.retry_decision)setStatus('Stopped for your decision / '+state.calls+' model calls');if(['succeeded','partial','failed','cancelled'].includes(state.status)){if(state.error_code){$('currentActivity').textContent=state.error_message||('Analysis stopped: '+state.error_code);if(state.retry_at)$('currentActivity').textContent+=' Try again after '+new Date(state.retry_at*1000).toLocaleString()+'.';$('details').textContent=JSON.stringify(state,null,2);}if(state.error_code)setStatus($('status').textContent+' / '+state.error_code);if(['succeeded','partial'].includes(state.status)){report=await api('/results/'+job);render()}setBusy(false)}else{if(state.status==='queued')setStatus('Queued: waiting for the analysis worker. If this persists, use Test connection in Settings.');poll=setTimeout(refresh,1000)}}catch(e){lastState=null;setStatus(e.message);if(!$('pipeline').hidden){$('progressTitle').textContent='Analysis interrupted';$('currentActivity').textContent=e.message;$('workProgress').hidden=true}setBusy(false)}finally{refreshing=false}}
+async function refresh(){if(refreshing)return;refreshing=true;clearTimeout(poll);try{const state=await api('/jobs/'+job);showAudit({...auditRun,...state});lastState=state;showProgress(state.stage,null,state);renderDecision('retryDecision',state);setStatus(state.status+' / '+state.stage+' / '+state.calls+' model calls');if(state.retry_decision)setStatus('Stopped for your decision / '+state.calls+' model calls');if(['succeeded','partial','failed','cancelled'].includes(state.status)){const saved=await api('/jobs/'+job+'/details').catch(()=>state);showAudit({...auditRun,...saved});if(state.error_code){$('currentActivity').textContent=state.error_message||('Analysis stopped: '+state.error_code);if(state.retry_at)$('currentActivity').textContent+=' Try again after '+new Date(state.retry_at*1000).toLocaleString()+'.';$('details').textContent=JSON.stringify(state,null,2);}if(state.error_code)setStatus($('status').textContent+' / '+state.error_code);if(['succeeded','partial'].includes(state.status)){report=await api('/results/'+job);render();showAudit({...auditRun,...state},report);await loadExchanges(job)}if(!report)await loadExchanges(job);setBusy(false)}else{if($('exchangePanel').open)await loadExchanges(job);if(state.status==='queued')setStatus('Queued: waiting for the analysis worker. If this persists, use Test connection in Settings.');poll=setTimeout(refresh,1000)}}catch(e){lastState=null;setStatus(e.message);if(!$('pipeline').hidden){$('progressTitle').textContent='Analysis interrupted';$('currentActivity').textContent=e.message;$('workProgress').hidden=true}setBusy(false)}finally{refreshing=false}}
 $('cancel').onclick=async()=>{try{await api('/jobs/'+job+'/cancel',{method:'POST'});await refresh()}catch(e){setStatus(e.message)}};
 function renderDecision(target,state){
   const panel=$(target),failure=state.retry_decision;panel.replaceChildren();panel.hidden=!failure;
@@ -199,89 +240,272 @@ function renderDecision(target,state){
   };
   actions.append(retry,keep);panel.append(note,label,actions,feedback);
 }
-let historyOffset=0,historySelection=0,historyURL=null;
+let historyOffset=0,historySelection=0,historyLoad=0,historyURL=null;
 const dateText=t=>t?new Date(t*1000).toLocaleString():'—';
+const historyReviewTemplate=$('analysisReview').cloneNode(true);
+const historyGet=id=>$('history-'+id);
+const historyColors=new Map();
+let historyReport=null,historyMediaURL=null,historyMediaRequest=null;
+function clearHistoryPlayback(){
+  historyMediaRequest?.abort();historyMediaRequest=null;
+  const video=historyGet('video');
+  if(video){video.pause();video.removeAttribute('src');video.load()}
+  if(historyMediaURL){URL.revokeObjectURL(historyMediaURL);historyMediaURL=null}
+  if(historyURL){URL.revokeObjectURL(historyURL);historyURL=null}
+  historyReport=null;
+  $('historyPlayback').replaceChildren();
+}
+function parkHistoryDetail(){
+  clearHistoryPlayback();
+  $('historyDetail').hidden=true;
+  $('view-history').append($('historyDetail'));
+}
+function historyError(error){
+  if(error.status===401||error.status===403){
+    historySelection++;
+    parkHistoryDetail();
+    $('historyList').replaceChildren();
+    $('moreHistory').hidden=true;
+    $('historyAccess').hidden=false;
+    $('historyStatus').textContent=$('token').value.trim()
+      ? 'Enter a valid app token to view saved runs.' : 'Enter your app token to view saved runs.';
+  }else{
+    $('historyStatus').textContent=error.message;
+  }
+}
 async function loadHistory(append=false){
+  const generation=++historyLoad;
   $('historyStatus').textContent='Loading runs…';$('moreHistory').disabled=true;
-  if(!append){historyOffset=0;$('historyList').replaceChildren()}
+  if(!append){
+    historyOffset=0;historySelection++;
+    parkHistoryDetail();$('historyList').replaceChildren();$('moreHistory').hidden=true;
+  }
   try{
     const data=await api('/jobs?offset='+historyOffset);
+    if(generation!==historyLoad)return false;
+    $('historyAccess').hidden=true;
     for(const run of data.runs){
-      const card=document.createElement('button');card.className='secondary';card.style.cssText='display:block;text-align:left;padding:14px;overflow-wrap:anywhere';
-      const id=document.createElement('strong');id.textContent='Run '+run.id;
-      const meta=document.createElement('div');meta.className='hint';meta.textContent=`${run.status} · ${dateText(run.created_at)} · ${run.calls} model calls${run.error_code?' · '+run.error_code:''}`;
-      const query=document.createElement('div');query.textContent=run.request.prompt;
-      card.append(id,meta,query);card.onclick=()=>selectRun(run.id);$('historyList').append(card);
+      const card=document.createElement('button');card.className='secondary history-card';
+      card.setAttribute('aria-expanded','false');card.setAttribute('aria-controls','historyDetail');
+      const title=document.createElement('strong');title.textContent=run.filename||'Video '+run.video_id.slice(0,8);
+      const meta=document.createElement('div');meta.className='hint';
+      meta.textContent=`${run.status} · ${dateText(run.created_at)} · ${run.calls} model calls${run.error_code?' · '+run.error_code:''}`;
+      const query=document.createElement('div');query.textContent=run.request?.prompt||'General action analysis';
+      const hint=document.createElement('span');hint.className='hint';hint.textContent='View run details';
+      card.append(title,meta,query,hint);
+      card.onclick=()=>{
+        const expanded=card.getAttribute('aria-expanded')==='true';
+        for(const sibling of $('historyList').children){
+          if(sibling.matches('button'))sibling.setAttribute('aria-expanded','false');
+        }
+        if(expanded){historySelection++;parkHistoryDetail();return}
+        card.setAttribute('aria-expanded','true');
+        selectRun(run.id,card);
+      };
+      $('historyList').append(card);
     }
     historyOffset=data.next_offset;$('moreHistory').hidden=historyOffset===null;
-    $('historyStatus').textContent=$('historyList').children.length?'Select a run to inspect its details.':'No saved runs yet.';
-  }catch(e){$('historyStatus').textContent=e.message}finally{$('moreHistory').disabled=false}
+    $('historyStatus').textContent=$('historyList').children.length?'':'No saved runs yet.';
+    return true;
+  }catch(error){
+    if(generation===historyLoad)historyError(error);
+    return false;
+  }finally{if(generation===historyLoad)$('moreHistory').disabled=false}
 }
-async function selectRun(id){
+$('historyAccess').onsubmit=async event=>{
+  event.preventDefault();
+  const previous=$('token').value;
+  $('token').value=$('historyToken').value.trim();
+  $('historySignIn').disabled=true;
+  try{
+    if(await loadHistory()){
+      localStorage.setItem('shar.settings',JSON.stringify({apiBase:$('apiBase').value.trim(),token:$('token').value}));
+      $('historyToken').value='';
+    }else $('token').value=previous;
+  }finally{$('historySignIn').disabled=false}
+};
+async function selectRun(id,card){
   const selection=++historySelection;
-  $('historyDetail').hidden=false;$('historyRetry').hidden=true;$('historyData').textContent='Loading…';$('historyResult').textContent='';$('reviewRun').hidden=true;$('historyDownload').hidden=true;
+  clearHistoryPlayback();
+  const detail=$('historyDetail');
+  card.after(detail);
+  $('historyExchanges').textContent='Loading exchanges…';
+  $('historyDetail').hidden=false;$('historyEvents').replaceChildren();$('historyRetry').hidden=true;$('historyData').textContent='Loading…';$('historyResult').textContent='';$('historyDownload').hidden=true;
   try{
     const details=await api('/jobs/'+encodeURIComponent(id)+'/details');
     const result=details.has_result?await api('/results/'+encodeURIComponent(id)):null;
     if(selection!==historySelection)return;
     renderDecision('historyRetry',details);
+    const review=historyReviewTemplate.cloneNode(true);
+    for(const element of [review,...review.querySelectorAll('[id]')])element.id='history-'+element.id;
+    $('historyPlayback').append(review);
+    historyGet('download').hidden=true;
+    historyGet('reviewFlow').hidden=true;
+    historyGet('showBoxes').checked=true;
+    historyGet('previewStatus').textContent='Loading saved clip…';
+    historyReport=result;
+    if(result)render(result,historyGet,historyColors);
+    else historyGet('resultSummary').textContent=details.error_message||'No result available for this run.';
+    const mediaRequest=new AbortController();
+    historyMediaRequest=mediaRequest;
+    const headers={};if($('token').value.trim())headers.Authorization='Bearer '+$('token').value.trim();
+    fetch(apiURL('/videos/'+encodeURIComponent(details.video_id)+'/content'),{headers,signal:mediaRequest.signal})
+      .then(response=>{if(!response.ok)throw Error('Saved clip is unavailable.');return response.blob()})
+      .then(blob=>{
+        if(selection!==historySelection)return;
+        historyMediaURL=URL.createObjectURL(blob);
+        const video=historyGet('video');
+        video.onloadedmetadata=()=>{historyGet('previewStatus').textContent=''};
+        video.onerror=()=>{historyGet('previewStatus').textContent='The browser could not play this clip.'};
+        video.src=historyMediaURL;
+      }).catch(error=>{
+        if(selection===historySelection&&error.name!=='AbortError')historyGet('previewStatus').textContent=error.message;
+      });
+    loadExchanges(id,$('historyExchanges'),()=>selection===historySelection);
+    for(const entry of [...(details.activity||[])].sort((a,b)=>a.at-b.at)){
+      const li=document.createElement('li'), when=document.createElement('time');
+      const timestamp=entry.at??entry.created_at;
+      when.textContent=timestamp?dateText(timestamp)+' · ':'';
+      li.append(when,document.createTextNode(entry.details?.message||entry.event.replaceAll('_',' ')));
+      $('historyEvents').append(li);
+    }
     const display={...details,created_at:dateText(details.created_at),started_at:dateText(details.started_at),completed_at:dateText(details.completed_at)};
     $('historyData').textContent=JSON.stringify(display,null,2);
     $('historyResult').textContent=result?JSON.stringify(result,null,2):details.error_message||'No result available for this run.';
     if(historyURL)URL.revokeObjectURL(historyURL);
     historyURL=URL.createObjectURL(new Blob([JSON.stringify({run:details,result},null,2)],{type:'application/json'}));
     $('historyDownload').href=historyURL;$('historyDownload').download='shar-run-'+id+'.json';$('historyDownload').hidden=false;
-    $('reviewRun').hidden=!result;
-    $('reviewRun').onclick=async()=>{
-      if($('start').disabled){$('historyStatus').textContent='Wait for the active analysis to finish before opening another run.';return}
-      try{
-        const headers={};if($('token').value.trim())headers.Authorization='Bearer '+$('token').value.trim();
-        const response=await fetch(apiURL('/videos/'+encodeURIComponent(details.video_id)+'/content'),{headers});
-        if(!response.ok)throw Error('Video preview unavailable');
-        const blob=await response.blob();clearResults();clearTimeout(poll);lastState=details;job=id;
-        if(mediaURL)URL.revokeObjectURL(mediaURL);mediaURL=URL.createObjectURL(blob);$('video').src=mediaURL;
-        $('query').value=details.request.prompt;$('spatial').checked=details.request.enable_spatial;$('refine').checked=details.request.enable_refinement;
-        $('runId').textContent='Run ID: '+id;report=result;render();showProgress(details.stage,null,details);renderDecision('retryDecision',details);setStatus(details.status);
-        document.querySelector('[data-view="analyze"]').click();
-      }catch(e){$('historyStatus').textContent=e.message}
-    };
-  }catch(e){if(selection===historySelection)$('historyData').textContent=e.message}
+  }catch(e){if(selection===historySelection){card.setAttribute('aria-expanded','false');parkHistoryDetail();historyError(e)}}
 }
 $('refreshHistory').onclick=()=>loadHistory();$('moreHistory').onclick=()=>loadHistory(true);
+function showAudit(run,result=null){
+  auditRun=run;
+  $('runAudit').hidden=false;
+  const input=$('auditInput');input.replaceChildren();
+  for(const [key,value] of [
+    ['Input clip',run.filename||run.video_id||'Selected video'],
+    ['Optional focus',run.request?.prompt||'General action analysis'],
+    ['Model',result?.provenance?.model??run.config?.model],
+    ['Call limit',run.config?.max_calls],
+    ['Submitted',run.created_at?dateText(run.created_at):null],
+    ['Started',run.started_at?dateText(run.started_at):null],
+    ['Completed',run.completed_at?dateText(run.completed_at):null],
+    ['Status',run.status],
+    ['Model calls',result?.usage?.model_calls??run.calls],
+  ]){
+    if(value==null)continue;
+    const name=document.createElement('dt'),content=document.createElement('dd');
+    name.textContent=key;content.textContent=value;input.append(name,content);
+  }
+  const flow=$('reviewFlow');
+  flow.hidden=false;flow.replaceChildren();
+  const provider=result?.provenance?.provider==='mock'?'Mock model':(result?.provenance?.provider==='gemini'||run.config?.model?.startsWith('gemini')?'Gemini':'Model');
+  const boxes=result?.predictions.reduce((n,p)=>n+observedSamples(p).length,0);
+  const intervals=result?.predictions.length;
+  for(const [title,note] of [
+    ['Upload and validate video',run.filename||'Original clip'],
+    ['Analyze sampled frames',result?`${result.coverage.analyzed_intervals.length} windows analyzed · ${result.coverage.failed_intervals.length} failed`:'Ready after the video is validated'],
+    [provider+' response',result?`${result.usage.model_calls} requests · ${intervals} action intervals returned`:(run.error_message||'Waiting for the result')],
+    ['Apply timeline and boxes to playback',result?(intervals?`${intervals} action intervals · ${boxes} observed box markers`:'Original playback available · no action intervals or boxes reported'):'Available when the analysis returns']
+  ]){
+    const item=document.createElement('li'),heading=document.createElement('strong'),description=document.createElement('span');
+    heading.textContent=title;description.textContent=note;
+    item.append(heading,description);flow.append(item);
+  }
+  const descriptions=result?.predictions.map(p=>`${stamp(p.start_sec)}–${stamp(p.end_sec)} · ${p.label}${p.description?' — '+p.description:''}`)||[];
+  const labels=result?.recognition.map(p=>p.label)||[];
+  $('auditText').style.whiteSpace='pre-wrap';
+  $('auditText').textContent=result?(descriptions.length?descriptions.join('\n'):labels.length?labels.join(', '):'The model returned no actions.'):(run.error_message||'Output will appear when a result is available.');
+  $('auditJSON').textContent=result?JSON.stringify(result,null,2):'No final output JSON.';
+}
+async function loadExchanges(id,target=$('auditExchanges'),isCurrent=()=>job===id){
+  try{
+    const exchanges=await api('/jobs/'+encodeURIComponent(id)+'/exchanges');
+    if(!isCurrent())return;
+    target.replaceChildren();
+    if(!exchanges.length)target.textContent='No model exchanges were recorded for this run.';
+    for(const [index,exchange] of exchanges.entries()){
+      const item=document.createElement('details'),title=document.createElement('summary');
+      title.textContent=`${index+1}. ${exchange.task} · ${exchange.interval_sec.map(stamp).join('–')} · ${exchange.status}`;
+      item.append(title);
+      for(const [name,value] of [['Input prompt',exchange.prompt],['Model response',exchange.response],['Provider usage',exchange.usage],['Error',exchange.error]]){
+        if(value==null)continue;
+        const heading=document.createElement('h4'),pre=document.createElement('pre');
+        heading.textContent=name;pre.textContent=typeof value==='string'?value:JSON.stringify(value,null,2);
+        item.append(heading,pre);
+      }
+      target.append(item);
+    }
+  }catch(e){if(isCurrent())target.textContent=e.message}
+}
+$('exchangePanel').ontoggle=()=>{if($('exchangePanel').open&&job)loadExchanges(job)};
 const palette=['#78e0a0','#7ab8ff','#ffc875','#e59aff'];
 const stamp=t=>{const minutes=Math.floor(t/60);return `${String(minutes).padStart(2,'0')}:${(t%60).toFixed(2).padStart(5,'0')}`};
 const score=value=>value==null?'not reported':`${(value*100).toFixed(1)}%`;
-function observedSamples(p){return (report.tracks||[]).filter(t=>p.actor_ids.includes(t.actor_id)).flatMap(t=>t.samples.filter(s=>s.observed&&s.timestamp_sec>=p.start_sec&&s.timestamp_sec<p.end_sec))}
-function render(){
+function observedSamples(p,source=report){return (source.tracks||[]).filter(t=>p.actor_ids.includes(t.actor_id)).flatMap(t=>t.samples.filter(s=>s.observed&&s.timestamp_sec>=p.start_sec&&s.timestamp_sec<p.end_sec))}
+function timelineLanes(predictions){
+  const groups=new Map();
+  for(const p of [...predictions].sort((a,b)=>a.start_sec-b.start_sec||a.end_sec-b.end_sec)){
+    if(!groups.has(p.label))groups.set(p.label,[]);
+    const lanes=groups.get(p.label);
+    const free=lanes.find(lane=>lane.at(-1).end_sec<=p.start_sec);
+    if(free)free.push(p);else lanes.push([p]);
+  }
+  return [...groups].flatMap(([label,lanes],color)=>lanes.map((items,index)=>({
+    label:index?label+' ('+(index+1)+')':label,color:palette[color%palette.length],items
+  })));
+}
+const actionColors=new Map();
+function render(source=report,get=$,colors=actionColors){
+  const $=get,report=source;
   $('actions').replaceChildren();$('timeline').replaceChildren();
   const mock=report.provenance?.mock_semantics||report.provenance?.provider==='mock';
   $('resultSummary').textContent=mock?'Mock provider: this run did not perform action recognition. Configure Gemini on the server and worker, then analyze again.':`${report.predictions.length} action interval(s) · ${report.tracks.length} actor track(s) · ${report.status}`;
   if(!report.predictions.length){const empty=document.createElement('p');empty.className='hint';empty.textContent=mock?'No action labels or bounding boxes are available for this mock run.':'No matching actions were detected. Review the query, coverage and diagnostics before trying again.';$('actions').append(empty)}
-  $('timeline').style.height=Math.max(34,report.predictions.length*32+8)+'px';
-  report.predictions.forEach((p,i)=>{
-    const color=palette[i%palette.length], samples=observedSamples(p);
+  const ticks=$('timelineTicks');ticks.replaceChildren();
+  for(let i=0;i<=4;i++){const tick=document.createElement('span');tick.textContent=stamp(report.video.duration_sec*i/4);ticks.append(tick)}
+  const playhead=document.createElement('span');playhead.className='playhead';$('timeline').append(playhead);
+  const lanes=timelineLanes(report.predictions),positions=new Map(), labels=$('timelineLabels');
+  labels.replaceChildren();colors.clear();
+  lanes.forEach((lane,index)=>{
+    const name=document.createElement('div');name.textContent=lane.label;name.title=lane.label;name.style.color=lane.color;
+    labels.append(name);
+    for(const item of lane.items){positions.set(item,index);colors.set(item.label,lane.color)}
+  });
+  $('timeline').style.height=Math.max(34,lanes.length*32+8)+'px';
+  for(const [serial,p] of [...report.predictions].sort((a,b)=>a.start_sec-b.start_sec||a.end_sec-b.end_sec).entries()){
+    const i=positions.get(p),color=lanes[i].color,samples=observedSamples(p,report);
     const button=document.createElement('button');button.style.borderLeft=`4px solid ${color}`;
-    const title=document.createElement('strong');title.textContent=p.label;
+    const title=document.createElement('strong');title.textContent=(serial+1)+'. '+p.label;
     const info=document.createElement('div');info.className='hint';info.textContent=`${stamp(p.start_sec)} – ${stamp(p.end_sec)} · ${(p.end_sec-p.start_sec).toFixed(2)} s · Action confidence: ${score(p.confidence)}`;
     const spatial=document.createElement('div');spatial.className='hint';spatial.textContent=`Spatial localisation: ${p.spatial_status} · ${p.actor_ids.length} actor(s) · ${samples.length} observed boxes`;
     button.append(title,info,spatial);if(p.description){const description=document.createElement('div');description.textContent=p.description;button.append(description)}
     button.onclick=()=>{$('video').currentTime=p.start_sec};$('actions').append(button);
     if(samples.length){const seek=document.createElement('button');seek.textContent='Show first observed box';seek.onclick=()=>{$('video').pause();$('video').currentTime=Math.min(...samples.map(s=>s.timestamp_sec))};$('actions').append(seek)}
-    const bar=document.createElement('button');bar.title=`${p.label}: ${info.textContent}`;bar.setAttribute('aria-label',bar.title);bar.style.background=color;bar.style.top=(4+i*32)+'px';bar.style.left=p.start_sec/report.video.duration_sec*100+'%';bar.style.width=(p.end_sec-p.start_sec)/report.video.duration_sec*100+'%';bar.onclick=button.onclick;$('timeline').append(bar);
-  });
+    const bar=document.createElement('button');bar.title=`${p.label}: ${info.textContent}`;bar.setAttribute('aria-label',bar.title);bar.style.background=color;bar.style.top=(4+i*32)+'px';bar.style.left=p.start_sec/report.video.duration_sec*100+'%';bar.style.width=(p.end_sec-p.start_sec)/report.video.duration_sec*100+'%';bar.className='action-bar';bar.textContent=p.label;bar.onclick=button.onclick;$('timeline').append(bar);
+    for(const timestamp of new Set(samples.map(s=>s.timestamp_sec))){
+      const marker=document.createElement('button');marker.className='box-mark';
+      marker.title=`${p.label} box at ${stamp(timestamp)}`;marker.setAttribute('aria-label',marker.title);
+      marker.style.left=timestamp/report.video.duration_sec*100+'%';marker.style.top=(23+i*32)+'px';
+      marker.style.background=color;marker.onclick=()=>{$('video').pause();$('video').currentTime=timestamp};
+      $('timeline').append(marker);
+    }
+  }
   $('details').textContent=JSON.stringify({provider:report.provenance?.provider,model:report.provenance?.model,warnings:report.warnings,coverage:report.coverage,recognition:report.recognition,boundaries:report.predictions.map(p=>({label:p.label,start:p.start_boundary,end:p.end_boundary}))},null,2);
+  if(get===historyGet)return;
   if(resultURL)URL.revokeObjectURL(resultURL);resultURL=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));$('download').href=resultURL;$('download').download='shar-result-'+job+'.json';$('download').hidden=false;
 }
-function draw(){
+function drawFrame(report,$,colors){
   const c=$('overlay'),v=$('video');c.width=v.clientWidth;c.height=v.clientHeight;const ctx=c.getContext('2d');
   if(report&&v.videoWidth){
     const scale=Math.min(c.width/v.videoWidth,c.height/v.videoHeight),w=v.videoWidth*scale,h=v.videoHeight*scale,ox=(c.width-w)/2,oy=(c.height-h)/2;
+    const head=$('timeline').querySelector('.playhead');if(head)head.style.left=Math.min(100,v.currentTime/report.video.duration_sec*100)+'%';
     const active=report.predictions.filter(p=>p.start_sec<=v.currentTime&&v.currentTime<p.end_sec);let boxes=0;
     ctx.font='bold 12px system-ui';ctx.lineWidth=3;
-    for(const p of active){const color=palette[report.predictions.indexOf(p)%palette.length];
+    for(const p of active){const color=colors.get(p.label)||palette[0];
       for(const actor of p.actor_ids){const track=report.tracks.find(t=>t.actor_id===actor);if(!track)continue;
         const sample=track.samples.filter(s=>s.observed&&s.timestamp_sec>=p.start_sec&&s.timestamp_sec<p.end_sec&&Math.abs(s.timestamp_sec-v.currentTime)<=.125).sort((a,b)=>Math.abs(a.timestamp_sec-v.currentTime)-Math.abs(b.timestamp_sec-v.currentTime))[0];if(!sample)continue;
-        boxes++;const b=sample.bbox,x=ox+b.x*w,y=oy+b.y*h;ctx.strokeStyle=color;ctx.strokeRect(x,y,b.width*w,b.height*h);
+        boxes++;if(!$('showBoxes').checked)continue;const b=sample.bbox,x=ox+b.x*w,y=oy+b.y*h;ctx.strokeStyle=color;ctx.strokeRect(x,y,b.width*w,b.height*h);
         const label=`${p.label} · action ${score(p.confidence)} · box ${score(sample.confidence)} · @ ${stamp(sample.timestamp_sec)}`;
         const width=Math.min(c.width,ctx.measureText(label).width+12),lx=Math.max(0,Math.min(x,c.width-width)),ly=Math.max(0,y-26);
         ctx.fillStyle='#07120fee';ctx.fillRect(lx,ly,width,24);ctx.fillStyle=color;ctx.fillText(label,lx+6,ly+16,width-12);
@@ -289,6 +513,10 @@ function draw(){
     }
     $('playbackStatus').textContent=`${stamp(v.currentTime)} / ${stamp(report.video.duration_sec)} · ${active.length?active.map(p=>`${p.label} (${score(p.confidence)})`).join(' · '):'No detected action at this time'} · ${boxes} observed box(es)`;
   }
+}
+function draw(){
+  if($('view-analyze').classList.contains('active'))drawFrame(report,$,actionColors);
+  if(historyReport&&$('view-history').classList.contains('active'))drawFrame(historyReport,historyGet,historyColors);
   requestAnimationFrame(draw);
 }draw();
 let streamPoll=null,streamCursor=0,streamLines=[],previewURL=null;

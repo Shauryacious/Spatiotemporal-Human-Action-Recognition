@@ -145,7 +145,14 @@ class Repository:
         with self.engine.connect() as db:
             rows = (
                 db.execute(
-                    select(m.jobs)
+                    select(m.jobs, m.videos.c.asset.label("history_asset"))
+                    .outerjoin(
+                        m.videos,
+                        and_(
+                            m.videos.c.id == m.jobs.c.video_id,
+                            m.videos.c.owner_id == m.jobs.c.owner_id,
+                        ),
+                    )
                     .where(m.jobs.c.owner_id == owner)
                     .order_by(m.jobs.c.created_at.desc(), m.jobs.c.id.desc())
                     .limit(limit)

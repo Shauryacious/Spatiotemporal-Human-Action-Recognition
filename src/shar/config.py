@@ -33,9 +33,11 @@ class Settings(BaseModel):
     proposal_threshold: float = Field(default=0.3, ge=0, le=1)
     nms_tiou: float = Field(default=0.7, gt=0, le=1)
     enable_stitching: bool = True
+    use_master_prompt: bool = False
     enable_temporal: bool = True
     enable_spatial: bool = False
     enable_refinement: bool = True
+    refine_with_spatial_evidence: bool = False
     enable_boundary_search: bool = True
     call_timeout_sec: float = Field(default=60, gt=0)
     provider_max_attempts: int = Field(default=3, ge=1, le=10)
@@ -97,6 +99,10 @@ class Settings(BaseModel):
         value = self.model_dump(mode="json")
         value.pop("stream_sources")
         value.pop("storage_root")
+        if not self.refine_with_spatial_evidence:
+            value.pop("refine_with_spatial_evidence")
+        if not self.use_master_prompt:
+            value.pop("use_master_prompt")
         return value
 
     def fingerprint(self) -> str:

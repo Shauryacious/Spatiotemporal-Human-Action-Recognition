@@ -35,6 +35,11 @@ def cleanup(settings):
             if any(j["status"] not in TERMINAL for j in jobs):
                 continue
             for job in jobs:
+                exchanges = store.path(f"run-exchanges/{job['id']}")
+                if exchanges.is_dir():
+                    for exchange in exchanges.glob("*.json"):
+                        exchange.unlink(missing_ok=True)
+                    exchanges.rmdir()
                 if job["result_uri"]:
                     store.delete(job["result_uri"])
             store.path(asset["asset"]["managed_uri"]).with_suffix(".index.sqlite").unlink(

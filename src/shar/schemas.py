@@ -28,6 +28,7 @@ class VideoMetadata(Contract):
 
 
 class VideoAsset(Contract):
+    original_filename: str | None = None
     id: str = Field(default_factory=uid)
     owner_id: str
     sha256: str

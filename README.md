@@ -36,13 +36,13 @@ Run the following steps in order. Commands below assume macOS or Linux.
 
 ```sh
 uv run python scripts/make_fixtures.py
-uv run shar analyze data/fixtures/cfr.mp4 --output outputs/result.json
+SHAR_PROVIDER=mock SHAR_MODEL=fixture-v1 uv run shar analyze data/fixtures/cfr.mp4 --output outputs/result.json
 uv run shar analyze data/fixtures/cfr.mp4 --demo --recognition-only --output outputs/demo.json
 ```
 
 The JSON results are saved to `outputs/result.json` and `outputs/demo.json`.
-The default mock returns a valid empty result. `--demo` returns explicitly synthetic
-labels to exercise the output path; **neither mode recognizes real actions**.
+The mock returns a valid empty result. `--demo` selects the mock automatically and
+returns synthetic action labels to exercise the output path.
 All times are normalized presentation timestamps, not frame index divided by nominal FPS.
 Continue below to run the browser viewer; use the Gemini section for real predictions.
 
@@ -53,6 +53,8 @@ Continue below to run the browser viewer; use the Gemini section for real predic
 ```sh
 uv run shar worker
 ```
+
+The worker prints its storage path at startup and waits for jobs from the API.
 
 6. Open a second terminal, change to the same repository directory, and start the API:
 
@@ -101,6 +103,17 @@ Use “Show first observed box” to inspect spatial evidence. Boxes are sparse 
 not continuous tracking; confidence scores are uncalibrated model estimates.
 A previous mock result must be rerun with Gemini to obtain real predictions.
 
+The viewer accepts an optional action focus. With the field blank, the built-in
+master prompt asks for visible actions and timestamp evidence. Actor localization
+requests boxes on sampled frames, subject to the run’s model-call budget.
+
+The viewer's Run record shows the submitted clip and query, the readable action
+summary, and the final JSON. Model requests and responses include the prompt and
+provider payload for newly recorded viewer runs. Open a saved run from History to
+review the original clip with overlays. Select an action bar to seek to its start
+or a dot to pause on an observed box. History lists saved runs by clip and offers
+an app token form when the server requires authentication.
+
 Replace limit placeholders with integers. There is no automatic model selection or
 fallback. Credentials are never stored in result files. Gemini receives sampled RGB
 JPEGs and the action query; only use footage approved for that transfer. See
@@ -117,6 +130,53 @@ uv run shar stream webcam --config configs/stream.yaml --duration 60
 Streaming requires the `stream` extra and an operator-registered source. Live Gemini
 admission checks worst-case request/token/day demand including retries; a nominal
 four-second stride is not a promise of free or real-time operation.
+
+### Charades-STA pilot and research page
+
+Place `charades-sta-test-small.csv` and `videos_small/` at the repository root. The
+pilot preparation script freezes six videos, the original sentence intervals, a
+negative probe, the FFprobe video durations, and source hashes. Positive jobs group
+the supplied candidate sentences into one query per video. The pilot uses the
+repository's evaluator with exact labels and temporal thresholds of 0.30, 0.50, and
+0.75. B1 reports recognition only. B2 uses coarse frame brackets, B3 adds a spatial
+pass, and B4 adds one spatially informed refinement round and final localization.
+
+```sh
+uv run python scripts/prepare_charades_pilot.py
+experiment=outputs/mock_pilot_experiment
+uv run python scripts/run_experiment.py \
+  data/pilot_charades/manifest.jsonl data/pilot_charades/annotations.jsonl \
+  --query-plan data/pilot_charades/queries.json \
+  --config configs/pilot_free_tier.yaml --evaluation-config configs/pilot_evaluation.yaml \
+  --output "$experiment" --mock-demo --repeats 2
+for baseline in B1 B2 B3 B4; do
+  for repeat in 0 1; do
+    run="$experiment/$baseline/$repeat"
+    set --
+    if [ "$baseline" = B1 ]; then set -- --recognition-only; fi
+    uv run shar evaluate "$run/results" data/pilot_charades/annotations.jsonl \
+      --config configs/pilot_evaluation.yaml --output "$run/evaluate.json" "$@"
+  done
+done
+uv run python scripts/profile_pipeline.py --output outputs/mock_pilot_profile/soak.json
+uv run python scripts/summarize_pilot.py --experiment "$experiment" \
+  --profile outputs/mock_pilot_profile/soak.json --output-dir outputs/mock_dry_run
+SHAR_PROVIDER=mock SHAR_MODEL=fixture-v1 uv run shar serve
+```
+
+Open <http://127.0.0.1:8000/analysis>. The page prefers completed live exports in
+`outputs/pilot_summary/` and otherwise loads the labeled mock preview. The mock
+cache speedup is reported when the first B4 repeat is cold and the second is fully
+cached. Use a fresh `SHAR_STORAGE_ROOT` when reproducing cold timings. PDF, print-ready
+HTML, Markdown tables, and figures are exported alongside `metrics.json`.
+
+Use `--budget-only` with the experiment command to inspect the cold-cache request
+ceiling. For the canary, also pass `--baseline B4 --video C6INR`. One full pass includes
+the negative query once per baseline. A live run requires explicit approval and
+`--allow-live --invocation-max-calls N`, where `N` is the actual available request
+allowance. Use distinct experiment directories for the canary and full pilot. Rerun
+the same frozen full-pilot command after quota becomes available until pending jobs
+reach zero. The scheduler preserves completed reports and recorded failures.
 
 ## Verification
 

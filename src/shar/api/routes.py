@@ -24,7 +24,7 @@ class Submit(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     video_id: str | None = None
     video_url: str | None = None
-    prompt: str = Field(min_length=1, max_length=4000)
+    prompt: str = Field(default="", max_length=4000)
     enable_temporal: bool = True
     enable_spatial: bool = False
     enable_refinement: bool = True
@@ -33,6 +33,7 @@ class Submit(BaseModel):
     prediction_id: str | None = None
     source_job_id: str | None = None
     max_model_calls: int = Field(default=3, ge=1, le=100)
+    max_candidates: int | None = Field(default=None, ge=1, le=1000)
 
     @model_validator(mode="after")
     def inputs(self):
@@ -60,6 +61,7 @@ def submit(body, request, identity, key, task="analysis"):
     )
     # One checkbox authorizes one refinement pass, not two iterative procedures.
     values.update(
+        use_master_prompt=task == "analysis",
         enable_boundary_search=False,
         max_rounds=1,
         boundary_calls=1,
@@ -67,6 +69,9 @@ def submit(body, request, identity, key, task="analysis"):
         provider_max_attempts=1,
         max_job_attempts=1,
         max_calls=min(body.max_model_calls, values["max_calls"]),
+        max_candidates=min(
+            body.max_candidates or values["max_candidates"], values["max_candidates"]
+        ),
     )
     try:
         settings = Settings.model_validate(values)
@@ -92,6 +97,9 @@ def submit(body, request, identity, key, task="analysis"):
 async def upload(request: Request, file: UploadFile, identity: Owner):
     try:
         asset = await run_in_threadpool(ingest, file.file, identity, request.app.state.settings)
+        asset.original_filename = (file.filename or "").replace("\\", "/").split("/")[-1][
+            :255
+        ] or None
         try:
             request.app.state.repo.add_video(asset)
         except BaseException:
@@ -156,8 +164,12 @@ def track(
         if prediction is None:
             raise SharError("NOT_FOUND", "Prediction not found", status=404)
         body.interval = (prediction.start_sec, prediction.end_sec)
+        if not body.prompt.strip():
+            body.prompt = prediction.label
     if not body.interval:
         raise SharError("INVALID_OPTIONS", "Tracking requires an interval or existing prediction")
+    if not body.prompt.strip():
+        body.prompt = "Actor in the supplied interval"
     body.enable_temporal, body.enable_spatial, body.enable_refinement = True, True, False
     return submit(body, request, identity, idempotency_key, task="track")
 
@@ -189,6 +201,7 @@ def history_entry(job):
             k: v for k, v in job["config"].items() if k not in {"storage_root", "auth_mode"}
         },
         "has_result": bool(job["result_uri"]),
+        "filename": (job.get("history_asset") or {}).get("original_filename"),
     }
 
 
@@ -209,11 +222,21 @@ def history(
 @router.get("/jobs/{job_id}/details")
 def run_details(job_id: str, request: Request, identity: Owner):
     job = request.app.state.repo.job(job_id, identity)
+    asset = request.app.state.repo.video(job["video_id"], identity)
     return {
         **history_entry(job),
         **job_status(job_id, request, identity),
-        "video": request.app.state.repo.video(job["video_id"], identity).metadata.model_dump(),
+        "video": asset.metadata.model_dump(),
+        "filename": asset.original_filename,
+        "video_sha256": asset.sha256,
     }
+
+
+@router.get("/jobs/{job_id}/exchanges")
+def run_exchanges(job_id: str, request: Request, identity: Owner):
+    request.app.state.repo.job(job_id, identity)
+    folder = request.app.state.store.path(f"run-exchanges/{job_id}")
+    return [json.loads(path.read_text()) for path in sorted(folder.glob("*.json"))]
 
 
 @router.get("/jobs/{job_id}", response_model=JobStatus)
@@ -257,7 +280,11 @@ def job_status(job_id: str, request: Request, identity: Owner):
             config.rpd or 1,
         )
         delay = limiter.daily_retry_after()
-        decision = {**decision, "can_retry": True, "retry_at": time.time() + delay if delay else None}
+        decision = {
+            **decision,
+            "can_retry": True,
+            "retry_at": time.time() + delay if delay else None,
+        }
     return {
         "retry_decision": decision,
         "activity": activity,

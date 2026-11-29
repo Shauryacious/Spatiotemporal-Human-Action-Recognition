@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analysis &amp; Research · SHAR</title>
+<style>
+:root {
+  --ink: #132934; --muted: #435c67; --paper: #f6f7f3; --white: #fff;
+  --teal: #006762; --blue: #2c5490; --line: #d1ddda; --amber: #8a391c;
+  color: var(--ink); background: var(--paper); font: 17px/1.5 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--teal); text-underline-offset: .2em; }
+button { font: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+.shell { width: min(1340px, calc(100% - 64px)); margin-inline: auto; }
+.top { background: var(--white); border-bottom: 1px solid var(--line); }
+.top .shell { min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.brand { letter-spacing: .12em; font-weight: 750; }
+.actions { display: flex; gap: .8rem; flex-wrap: wrap; align-items: center; }
+.print { background: var(--ink); color: white; border: 1px solid var(--ink); border-radius: 7px; padding: .4rem .7rem; }
+.hero { padding: clamp(25px, 5vw, 66px) 0 30px; }
+h1, h2 { font-family: Georgia, serif; line-height: 1.1; font-weight: 500; }
+h1 { font-size: clamp(2.6rem, 6vw, 4.9rem); margin: .45rem 0; letter-spacing: -.045em; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.45rem); margin: 0 0 1rem; }
+p { margin: .5rem 0; }
+.badge { display: inline-block; background: #e0eeea; color: var(--teal); border-radius: 5px; padding: .35rem .6rem;
+  font-size: .78rem; font-weight: 800; letter-spacing: .035em; }
+.badge.mock { color: var(--amber); background: #f8e5d8; }
+.sub { color: var(--muted); }
+.kpis { margin: 1.4rem 0 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--white); }
+.kpis > div { padding: .85rem; border: 1px solid var(--paper); }
+.kpis dt { color: var(--muted); font-size: .81rem; }
+.kpis dd { margin: .15rem 0 0; font-size: clamp(1.1rem, 1.7vw, 1.6rem); font-weight: 670; overflow-wrap: anywhere; }
+.card { background: var(--white); border: 1px solid var(--line); border-radius: 12px;
+  margin: 0 0 1.25rem; padding: clamp(16px, 3vw, 36px); }
+.table-wrap { max-width: 100%; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .6rem; border-bottom: 1px solid var(--line); }
+thead { background: #eaf3f1; }
+figure { margin: 0 0 1rem; }
+figure img { display: block; width: 100%; height: auto; }
+.timeline-row, .timeline-axis { display: grid; grid-template-columns: 11rem minmax(0,1fr);
+  align-items: center; gap: 1rem; margin: .55rem 0; }
+.timeline-axis .ticks { display: flex; justify-content: space-between; color: var(--muted); }
+.rail { height: 32px; position: relative; background: #ecf2f2; border-radius: 5px; }
+.segment { position: absolute; display: block; height: 100%; min-width: 5px;
+  border-radius: 5px; border: 2px solid transparent; background: var(--teal); }
+.predicted.segment { background: var(--blue); }
+.segment:focus-visible, .segment[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 3px; z-index: 1; }
+.interval-detail { background: #edf4f5; padding: .85rem 1rem; border-radius: 8px; margin: 1rem 0; }
+details { margin: 1rem 0; }
+summary { cursor: pointer; font-weight: 650; }
+.hashes { overflow-wrap: anywhere; }
+li { margin: .4rem 0; }
+footer { padding: 1rem 0 2.5rem; color: var(--muted); }
+@media (max-width: 900px) { .kpis { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 620px) {
+  :root { font-size: 15px; }
+  .shell { width: calc(100% - 28px); }
+  .kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .timeline-row, .timeline-axis { grid-template-columns: 6rem minmax(0,1fr); gap: .5rem; }
+}
+@media print {
+  @page { size: A4; margin: 12mm; }
+  :root { background: white; font-size: 10pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .shell { width: 100%; } .top, footer { display: none; }
+  .hero { padding: 0 0 1rem; } h1 { font-size: 29pt; } h2 { font-size: 18pt; break-after: avoid; }
+  .card { padding: .7rem; margin: 0 0 .8rem; border: 0; }
+  .kpis { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .table-wrap { overflow: visible; } tr, figure, .timeline-row { break-inside: avoid; }
+  figure img { max-height: 105mm; object-fit: contain; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <nav class="shell" aria-label="Research page navigation">
+    <a class="brand" href="/">← SHAR Viewer</a>
+    <div class="actions">
+      <a id="download" hidden download>Download PDF</a>
+      <button class="print" id="print" type="button">Print / Save PDF</button>
+    </div>
+  </nav>
+</header>
+<main class="shell">
+  <header class="hero">
+    <span id="badge" class="badge" hidden></span>
+    <h1>Analysis &amp; Research</h1>
+    <p class="sub" id="dataset">Charades-STA pilot</p>
+    <dl id="kpis" class="kpis" hidden></dl>
+  </header>
+  <section id="empty" class="card" aria-live="polite">
+    <h2 id="state">No real pilot run yet</h2>
+    <p id="state-explanation">The analysis will appear here when a pilot report is available.</p>
+  </section>
+  <div id="results" hidden>
+    <section class="card">
+      <h2>B1–B4 ablation</h2>
+      <figure id="comparison" hidden></figure>
+      <div id="score-table" class="table-wrap"></div>
+      <p class="sub">Boundary MAE uses matched intervals at tIoU ≥ 0.50. B1 reports recognition only.</p>
+    </section>
+    <section class="card">
+      <h2>C6INR.mp4 timeline</h2>
+      <p class="sub">Select an interval to inspect timing, overlap and box evidence.</p>
+      <div id="timeline"></div>
+      <p id="interval-detail" class="interval-detail" aria-live="polite"></p>
+      <div id="timeline-table" class="table-wrap"></div>
+      <p class="sub">Best tIoU compares interval geometry. Evaluation also requires a matching label.</p>
+    </section>
+    <section class="card">
+      <h2>Systems performance</h2>
+      <figure id="latency" hidden></figure>
+      <div id="systems-table" class="table-wrap"></div>
+      <p id="cache" class="sub"></p>
+      <p id="soak" class="sub"></p>
+    </section>
+    <section class="card">
+      <h2>Related work positioning</h2>
+      <div id="related-table" class="table-wrap"></div>
+      <p class="sub">The cited papers establish the reported capabilities. Unreported entries indicate insufficient evidence from the paper.</p>
+    </section>
+    <section class="card">
+      <h2>Error analysis and limitations</h2>
+      <ul id="limitations"></ul>
+      <div id="failure-table" class="table-wrap"></div>
+      <details>
+        <summary>Frozen provenance</summary>
+        <dl id="provenance" class="hashes"></dl>
+      </details>
+    </section>
+  </div>
+</main>
+<footer class="shell">Spatiotemporal Human Action Recognition</footer>
+<script>
+const $ = id => document.getElementById(id);
+const node = (tag, value, css) => {
+  const item = document.createElement(tag);
+  if (value !== undefined) item.textContent = value;
+  if (css) item.className = css;
+  return item;
+};
+const fmt = (value, digits = 3) => value == null ? "—" : Number(value).toFixed(digits);
+const mib = value => value == null ? "—" : fmt(value / 2 ** 20, 1) + " MiB";
+const append = (target, tag, value) => target.appendChild(node(tag, value));
+
+function table(id, headers, rows) {
+  const t = node("table"), header = t.createTHead().insertRow(), body = t.createTBody();
+  for (const name of headers) {
+    const th = append(header, "th", name);
+    th.scope = "col";
+  }
+  for (const row of rows) {
+    const tr = body.insertRow();
+    for (const value of row) {
+      const td = tr.insertCell();
+      if (value instanceof HTMLElement) td.append(value);
+      else td.textContent = value;
+    }
+  }
+  $(id).append(t);
+}
+
+function keyValue(parent, name, value) {
+  const pair = node("div");
+  append(pair, "dt", name);
+  append(pair, "dd", value);
+  parent.append(pair);
+}
+
+function figure(id, url, alt) {
+  if (!url) return;
+  const image = node("img");
+  image.src = url;
+  image.alt = alt;
+  $(id).append(image);
+  $(id).hidden = false;
+}
+
+function displayTimeline(demo) {
+  const timeline = $("timeline");
+  const scale = node("div", undefined, "timeline-axis");
+  append(scale, "span", "Video time");
+  const ticks = node("div", undefined, "ticks");
+  for (let i = 0; i <= 4; i++) append(ticks, "span", fmt(i * demo.duration_sec / 4, 1) + "s");
+  scale.append(ticks);
+  timeline.append(scale);
+  const rows = [], buttons = [];
+  for (const [name, items] of [["Ground truth", demo.ground_truth], ["B4 predicted", demo.predictions]]) {
+    for (const item of items) {
+      const span = fmt(item.start_sec) + "–" + fmt(item.end_sec) + " s";
+      const row = node("div", undefined, "timeline-row");
+      append(row, "strong", name);
+      const rail = node("div", undefined, "rail");
+      const button = node("button", undefined, name === "B4 predicted" ? "segment predicted" : "segment");
+      button.type = "button";
+      button.style.left = (100 * item.start_sec / demo.duration_sec) + "%";
+      button.style.width = (100 * (item.end_sec - item.start_sec) / demo.duration_sec) + "%";
+      button.title = name + " · " + item.label + " · " + span;
+      button.setAttribute("aria-label", button.title);
+      button.setAttribute("aria-pressed", "false");
+      button.addEventListener("click", () => {
+        for (const option of buttons) option.setAttribute("aria-pressed", String(option === button));
+        $("interval-detail").textContent = button.title + " · Best tIoU " + fmt(item.best_tiou) +
+          " · Confidence " + fmt(item.confidence) + " · Observed boxes " + (item.observed_boxes ?? "—");
+      });
+      buttons.push(button);
+      rail.append(button);
+      row.append(rail);
+      timeline.append(row);
+      rows.push([name, item.label, span, fmt(item.best_tiou), fmt(item.confidence), item.observed_boxes ?? "—"]);
+    }
+  }
+  buttons[0]?.click();
+  if (!demo.predictions.length) append(timeline, "p", "No B4 interval available.");
+  table("timeline-table", ["Source", "Action", "Interval", "Best tIoU", "Confidence", "Boxes"], rows);
+}
+
+function render(data) {
+  if (data.status === "unavailable") {
+    $("state").textContent = data.message;
+    return;
+  }
+  const b4 = data.baselines.find(row => row.baseline === "B4"), systems = data.systems;
+  $("badge").textContent = data.is_mock ? "MOCK DRY-RUN — NOT MEASURED ACCURACY" : data.status_label;
+  $("badge").classList.toggle("mock", data.is_mock);
+  $("badge").hidden = false;
+  $("dataset").textContent = data.dataset;
+  for (const [key, value] of [
+    ["Model ID", data.model_id], ["Videos", data.video_count], ["Avg mAP", fmt(b4.avg_map)],
+    ["Boundary MAE", b4.boundary_mae_sec == null ? "—" : fmt(b4.boundary_mae_sec) + " s"],
+    ["Avg B4 latency", systems.avg_latency_sec == null ? "—" : fmt(systems.avg_latency_sec) + " s"],
+    ["Peak process RSS", mib(systems.process_peak_rss_bytes)]
+  ]) keyValue($("kpis"), key, value);
+
+  figure("comparison", data.artifacts["b1_b4_comparison.png"], "Temporal AP and boundary MAE by baseline");
+  figure("latency", data.artifacts["latency_tokens.png"], "Stage latency, model calls and tokens per video minute");
+  const negativeFP = row => row.negative_query?.false_positive == null ? "Unknown" :
+    row.negative_query.false_positive ? "Yes" : "No";
+  table("score-table", ["Baseline", "Recognition F1", "mAP@.30", "mAP@.50", "mAP@.75", "Avg mAP", "Boundary MAE (s)", "Negative query FP"],
+    data.baselines.map(row => [row.baseline + " · " + row.description, fmt(row.recognition_f1),
+      fmt(row.map_03), fmt(row.map_05), fmt(row.map_075), fmt(row.avg_map), fmt(row.boundary_mae_sec), negativeFP(row)]));
+  displayTimeline(data.demo);
+  table("systems-table", ["Baseline", "Mean latency (s)", "Calls / video min", "Tokens / video min", "Cache hits"],
+    data.baselines.map(row => [row.baseline, fmt(row.systems.avg_latency_sec), fmt(row.systems.calls_per_video_min, 2),
+      fmt(row.systems.tokens_per_video_min, 1), row.systems.cache_hits ?? "—"]));
+  $("cache").textContent = "B4 cold/warm speedup " +
+    (systems.cache_speedup == null ? "unavailable" : fmt(systems.cache_speedup, 2) + "×");
+  const soak = systems.offline_stream_profile;
+  $("soak").textContent = "Offline synthetic stream profile · " + soak.processed_windows +
+    " processed, " + soak.dropped_windows + " dropped · peak process RSS " + mib(soak.process_peak_rss_bytes);
+  table("related-table", ["Method", "Project training GPU cost", "Open vocabulary", "Schema validation", "Live streaming"],
+    data.related_work.map(([name, cost, vocabulary, schema, live, url]) => {
+      const label = url ? node("a", name) : name;
+      if (url) label.href = url;
+      return [label, cost, vocabulary, schema, live];
+    }));
+  for (const note of data.limitations) append($("limitations"), "li", note);
+  const cases = data.failure_cases;
+  table("failure-table", ["Baseline", "Video", "Observed case"], cases.length ? cases : [["—", "—", "No failure cases recorded"]]);
+  for (const [key, value] of Object.entries(data.provenance))
+    keyValue($("provenance"), key.replaceAll("_", " "), typeof value === "object" ? JSON.stringify(value) : value);
+  if (data.artifacts["analysis_report.pdf"]) {
+    $("download").href = data.artifacts["analysis_report.pdf"];
+    $("download").hidden = false;
+  }
+  $("kpis").hidden = false;
+  $("empty").hidden = true;
+  $("results").hidden = false;
+}
+
+$("print").addEventListener("click", () => window.print());
+fetch("/api/analysis-summary").then(response => {
+  if (!response.ok) throw new Error("Analysis unavailable");
+  return response.json();
+}).then(render).catch(() => {
+  $("state").textContent = "Analysis summary unavailable";
+  $("state-explanation").textContent = "Reload the page to try again.";
+});
+</script>
+</body>
+</html>

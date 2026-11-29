@@ -27,7 +27,7 @@ curl http://127.0.0.1:8000/results/REPLACE
 | `GET /health` | Process liveness |
 | `GET /ready` | Database and worker heartbeat readiness |
 
-Submission accepts `prompt`, `video_id`, feature booleans, `interval: [start,end]`, and
+Submission accepts an optional `prompt`, `video_id`, feature booleans, `interval: [start,end]`, and
 `config_profile: "research-default"`. Arbitrary remote URL ingestion is disabled.
 Request callers cannot override server paths, credentials, model, or quotas. Idempotency
 keys are owner-scoped; reuse with a different request returns 409. Missing and foreign

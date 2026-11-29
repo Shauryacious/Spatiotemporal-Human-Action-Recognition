@@ -25,6 +25,7 @@ class ModelRequest:
     request_id: str = field(default_factory=uid)
     video_path: str | None = None
     clip_offset_sec: float = 0.0
+    use_master_prompt: bool = False
 
 
 @dataclass

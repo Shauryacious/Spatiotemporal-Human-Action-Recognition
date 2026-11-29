@@ -31,12 +31,10 @@ def analyze(
         if recognition_only
         else {}
     )
+    if demo:
+        overrides.update(provider="mock", model="fixture-demo-v1")
     try:
         settings = load_settings(config, overrides)
-        if demo and settings.provider != "mock":
-            raise SharError("INVALID_OPTIONS", "Demo mode requires the mock provider")
-        if demo:
-            settings = settings.model_copy(update={"model": "fixture-demo-v1"})
         asset = ingest_path(video, "cli", settings)
         report = asyncio.run(
             Pipeline(settings, model=MockModel(demo=True) if demo else None).run(asset, query)
@@ -64,7 +62,14 @@ def analyze(
 def worker(config: Annotated[Path | None, typer.Option()] = None, once: bool = False):
     from shar.workers.runner import Worker
 
-    runner = Worker(load_settings(config))
+    settings = load_settings(config)
+    runner = Worker(settings)
+    if not once:
+        typer.echo(
+            f"Worker started. Polling for jobs in {settings.storage_root.resolve()}. "
+            "Press Ctrl+C to stop.",
+            err=True,
+        )
     asyncio.run(runner.once() if once else runner.run())
 
 
