@@ -111,6 +111,12 @@ def test_benchmark_publication_and_downloads(settings, tmp_path):
     rows = [*fixed_rows([query]), score(query, LIVE[0], "failed", None, model_calls=1)]
     rows.append(score(query, LIVE[1], "pending", None))
     report = publish(folder, {"run_id": "test-cohort"}, rows, [])
+    assert [r["issue"] for r in report["rows"]] == [
+        "Temporal IoU below 0.50",
+        "Temporal IoU below 0.50",
+        "Run failed · No interval returned",
+        "Awaiting run",
+    ]
     assert report["methods"][2]["recall"]["0.5"]["rate"] == 0
     assert report["methods"][3]["recall"]["0.5"]["rate"] is None
     assert report["paired"] is None

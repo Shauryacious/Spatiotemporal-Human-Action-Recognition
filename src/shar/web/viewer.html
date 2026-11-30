@@ -5,12 +5,61 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SHAR - Video analysis</title>
 <style>
-:root{color-scheme:dark;--bg:#0d1117;--panel:#151b23;--line:#303b49;--text:#edf2f7;--muted:#9aa8b8;--accent:#4f8bd6;--accent-2:#78b784;--danger:#dd6b6b;--shadow:0 18px 60px rgba(0,0,0,.28);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(180deg,#101722 0,#0d1117 240px);letter-spacing:0}button,input,textarea{font:inherit;color:inherit}button{border:0;cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}a{color:#9fc7ff}.app{min-height:100vh;display:grid;grid-template-columns:280px minmax(0,1fr)}.sidebar{position:sticky;top:0;height:100vh;background:#111821;border-right:1px solid var(--line);padding:18px;transition:transform .2s ease}.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.logo{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#4f8bd6,#78b784);display:grid;place-items:center;font-weight:800;color:#08111a}.brand strong{display:block}.brand span{display:block;color:var(--muted);font-size:12px}.nav{display:grid;gap:6px}.nav button,.icon-btn{background:transparent;border:1px solid transparent;border-radius:8px;color:var(--muted);min-height:40px}.nav button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px}.nav button:hover,.nav button.active,.icon-btn:hover{background:#1a2330;color:var(--text);border-color:#2b394b}.nav svg,.icon-btn svg{width:18px;height:18px}.side-note{position:absolute;left:18px;right:18px;bottom:18px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:14px}.main{min-width:0}.topbar{height:64px;display:flex;align-items:center;gap:14px;padding:0 26px;border-bottom:1px solid rgba(48,59,73,.72);backdrop-filter:blur(12px);background:rgba(13,17,23,.72);position:sticky;top:0;z-index:5}.icon-btn{width:40px;display:grid;place-items:center}.title{min-width:0}.title h1{font-size:20px;margin:0}.title p{margin:1px 0 0;color:var(--muted);font-size:13px}.status-pill{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;white-space:nowrap}.dot{width:8px;height:8px;border-radius:50%;background:var(--accent-2)}.content{padding:26px;max-width:1180px}.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:20px;align-items:start}.panel{background:rgba(21,27,35,.96);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}.panel-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}.panel-head h2{font-size:16px;margin:0}.panel-head p{margin:3px 0 0;color:var(--muted);font-size:13px}.panel-body{padding:20px}.field{display:grid;gap:7px;margin-bottom:15px}.field label,.check span{font-weight:650;font-size:13px}.hint{color:var(--muted);font-size:12px}.field input,.field textarea{width:100%;border:1px solid #3a4656;background:#0e141c;border-radius:7px;padding:10px 11px;outline:none}.field textarea{min-height:118px;resize:vertical}.field input:focus,.field textarea:focus{border-color:#6ea4e9;box-shadow:0 0 0 3px rgba(79,139,214,.18)}.checks{display:grid;grid-template-columns:1fr 1fr;gap:10px}.check{display:flex;align-items:center;gap:10px;background:#101720;border:1px solid #303b49;border-radius:8px;padding:11px}.check input{accent-color:var(--accent);width:16px;height:16px}.actions-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.primary,.secondary,.danger{min-height:40px;border-radius:7px;padding:0 14px;display:inline-flex;align-items:center;gap:8px}.primary{background:var(--accent);color:white}.secondary{background:#202b39;color:var(--text);border:1px solid #394657}.danger{background:rgba(221,107,107,.14);color:#ffd6d6;border:1px solid rgba(221,107,107,.35)}:is(#stage,#history-stage){position:relative;background:#070a0f;border-radius:8px;overflow:hidden;min-height:260px}video{width:100%;max-height:560px;display:block;background:#070a0f}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}:is(#timeline,#history-timeline){height:34px;position:relative;background:#0e141c;border:1px solid #303b49;border-radius:7px;margin:14px 0;overflow:hidden}:is(#timeline,#history-timeline) button{position:absolute;height:24px;top:4px;padding:0;border-radius:5px;background:#6ea4e9;min-width:3px}:is(#actions,#history-actions){display:grid;gap:8px;margin-top:12px}:is(#actions,#history-actions) button{width:100%;text-align:left;background:#101720;border:1px solid #303b49;border-radius:7px;padding:11px;color:var(--text)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0e141c;border:1px solid #303b49;border-radius:8px;padding:14px;max-height:360px;overflow:auto}.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.callout{border-left:3px solid var(--accent);background:#121a25;padding:12px 14px;border-radius:0 7px 7px 0;color:#c9d6e4}.sidebar-closed .app{grid-template-columns:0 minmax(0,1fr)}.sidebar-closed .sidebar{transform:translateX(-100%);padding-left:0;padding-right:0;overflow:hidden}.sidebar-closed .side-note,.sidebar-closed .brand,.sidebar-closed .nav{visibility:hidden}@media (max-width:900px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:20;width:280px;box-shadow:var(--shadow)}body:not(.sidebar-open) .sidebar{transform:translateX(-100%)}.content{padding:18px}.grid,.split{grid-template-columns:1fr}.status-pill{display:none}.topbar{padding:0 16px}}
+:root {
+  color-scheme:dark;
+  --bg:#101418;
+  --panel:#171d23;
+  --line:#2d3840;
+  --text:#eef4f1;
+  --muted:#a6b3b7;
+  --accent:#a3e9cb;
+  --danger:#dd6b6b;
+  font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#19252b 0%,var(--bg) 38rem)}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+a{color:var(--accent)}
+
+.view{display:none}
+.view.active{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.panel-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}
+.panel-head h2{font-size:17px;margin:0}
+.panel-head p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.panel-body{padding:20px}
+.field{display:grid;gap:7px;margin-bottom:15px}
+.field label,.check span{font-weight:650;font-size:13px}
+.hint{color:var(--muted);font-size:12px}
+.field input,.field textarea{width:100%;border:1px solid #3a4656;background:#0e141c;border-radius:7px;padding:10px 11px;outline:none}
+.field textarea{min-height:118px;resize:vertical}
+.field input:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #a3e9cb22}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;align-items:center;gap:10px;background:#101720;border:1px solid #303b49;border-radius:8px;padding:11px}
+.check input{accent-color:var(--accent);width:16px;height:16px}
+.actions-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.primary,.secondary,.danger{min-height:40px;border-radius:7px;padding:0 14px;display:inline-flex;align-items:center;gap:8px}
+.primary{background:var(--accent);color:#0c211a;font-weight:700}
+.secondary{background:#202b39;color:var(--text);border:1px solid #394657}
+.danger{background:rgba(221,107,107,.14);color:#ffd6d6;border:1px solid rgba(221,107,107,.35)}
+.stage{position:relative;background:#070a0f;border-radius:8px;overflow:hidden}
+video{width:100%;max-height:560px;display:block;background:#070a0f}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+:is(#timeline,#history-timeline){height:34px;position:relative;background:#0e141c;border:1px solid #303b49;border-radius:7px;margin:14px 0;overflow:hidden}
+:is(#timeline,#history-timeline) button{position:absolute;height:24px;top:4px;padding:0;border-radius:5px;background:#6ea4e9;min-width:3px}
+:is(#actions,#history-actions){display:grid;gap:8px;margin-top:12px}
+:is(#actions,#history-actions) button{width:100%;text-align:left;background:#101720;border:1px solid #303b49;border-radius:7px;padding:11px;color:var(--text)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0e141c;border:1px solid #303b49;border-radius:8px;padding:14px;max-height:360px;overflow:auto}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.callout{border-left:3px solid var(--accent);background:#121a25;padding:12px 14px;border-radius:0 7px 7px 0;color:#c9d6e4}
 
 .pipeline{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}.pipeline h3{margin:0 0 8px;font-size:15px}.pipeline progress{width:100%;height:12px;accent-color:var(--accent)}.pipeline ol{padding-left:22px;font-size:13px}.pipeline li{padding:4px;color:var(--muted)}.pipeline li[data-state="active"]{color:#9fc7ff;font-weight:700}.pipeline li[data-state="done"]{color:#78e0a0}.pipeline li[data-state="failed"]{color:var(--danger);font-weight:700}.activity{max-height:200px;overflow:auto;padding-left:20px;font-size:12px;color:var(--muted)}
-.nav a{display:flex;align-items:center;min-height:40px;padding:10px 12px;color:var(--muted);text-decoration:none;border:1px solid transparent;border-radius:8px}
-.nav a:hover,.nav a:focus-visible{background:#1a2330;color:var(--text);border-color:#2b394b}
 .review-flow{padding-left:1.6rem;margin:16px 0;color:var(--text)}.review-flow li{padding:4px 0}.review-flow span{display:block;color:var(--muted);font-size:12px}
 .audit {margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 .audit h3 {margin:0 0 10px}.audit dt {font-size:12px;color:var(--muted)}
@@ -29,38 +78,268 @@
 @media(max-width:620px){#view-history .panel-head{align-items:flex-start;flex-wrap:wrap}}
 
 .history-card .hint:last-child{margin-top:2px}.history-inline{margin:0 0 .4rem}.history-inline .panel-head{padding:14px 18px}
+.icon-library{position:absolute;width:0;height:0;overflow:hidden}
+.icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.topbar {
+  position:sticky;
+  top:0;
+  z-index:5;
+  background:rgba(16,20,24,.91);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(14px);
+}
+.topbar-inner{display:flex;align-items:center;gap:14px;min-height:66px;max-width:1400px;margin:auto;padding:10px clamp(16px,4vw,48px)}
+.icon-btn {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:42px;
+  height:42px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#1a2229;
+  color:var(--text);
+}
+.icon-btn:hover{background:#29353c;border-color:#55676e}
+.wordmark{font-weight:800;letter-spacing:.11em}
+.title{display:flex;align-items:center;gap:14px;min-width:0}
+.title::before{content:"";height:20px;width:1px;background:var(--line)}
+.title h1{margin:0;color:var(--muted);font-size:13px;font-weight:600}
+.status-pill {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  max-width:42%;
+  margin-left:auto;
+  padding:5px 11px;
+  color:var(--muted);
+  background:#1a2229;
+  border:1px solid var(--line);
+  border-radius:100px;
+  font-size:12px;
+}
+#status{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:7px;height:7px;flex:none;border-radius:50%;background:var(--accent)}
+.content{max-width:1400px;margin:auto;padding:clamp(20px,4vw,48px)}
+body:has(.sidebar[open]){overflow:hidden}
+.sidebar {
+  position:fixed;
+  inset:0 auto 0 0;
+  width:min(320px,100%);
+  max-width:none;
+  height:100%;
+  max-height:none;
+  margin:0;
+  padding:0;
+  border:0;
+  border-right:1px solid var(--line);
+  background:#151d23;
+  color:var(--text);
+  box-shadow:18px 0 60px rgba(0,0,0,.35);
+}
+.sidebar[open]{animation:sidebar-in .18s ease-out}
+.sidebar::backdrop{background:rgba(4,9,12,.65)}
+@keyframes sidebar-in{from{transform:translateX(-100%)}}
+.sidebar-inner{display:flex;flex-direction:column;min-height:100%;padding:22px 18px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.brand .icon-btn{margin-left:auto}
+.brand strong{display:block}
+.brand span{display:block;color:var(--muted);font-size:12px}
+.logo,.panel-icon,.preview-icon {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:42px;
+  height:42px;
+  border:1px solid #35574d;
+  border-radius:12px;
+  background:#20362f;
+  color:var(--accent);
+}
+.nav{display:grid;gap:5px}
+.nav :is(button,a) {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:46px;
+  padding:9px 12px;
+  border:1px solid transparent;
+  border-radius:10px;
+  background:transparent;
+  color:var(--muted);
+  font-size:14px;
+  font-weight:600;
+  text-align:left;
+  text-decoration:none;
+}
+.nav :is(button,a):hover{background:#202b32;color:var(--text)}
+.nav button.active{background:#223831;color:var(--accent);border-color:#37594d}
+.nav .nav-arrow{width:15px;height:15px;margin-left:auto}
+.nav a{margin-top:10px;border-color:var(--line)}
+.side-note{margin:auto 0 0;padding-top:24px;color:var(--muted);font-size:12px}
+.side-note span{display:flex;align-items:flex-start;gap:10px;padding:14px 10px 0;border-top:1px solid var(--line)}
+.side-note .icon{width:16px;height:16px;color:var(--accent)}
+.hero {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(230px,34%);
+  gap:24px;
+  align-items:center;
+  overflow:hidden;
+  margin-bottom:24px;
+  padding:clamp(24px,4vw,52px);
+  border:1px solid #34484c;
+  border-radius:20px;
+  background:linear-gradient(115deg,#202e35 0%,#1a282c 51%,#1b362e 100%);
+}
+.hero::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  background-image:linear-gradient(#a3e9cb13 1px,transparent 1px),linear-gradient(90deg,#a3e9cb13 1px,transparent 1px);
+  background-size:28px 28px;
+  mask-image:linear-gradient(90deg,transparent 34%,#000);
+}
+.hero h2{max-width:17ch;margin:0;font-size:clamp(2.25rem,4.5vw,4.35rem);line-height:1.03;font-weight:720;letter-spacing:-.055em;text-wrap:balance}
+.hero p{max-width:48ch;margin:16px 0 0;color:#c0ccc9;font-size:clamp(.95rem,1.4vw,1.1rem);text-wrap:pretty}
+.hero-graphic{display:grid;gap:10px;align-content:center;padding:16px 0 0 10px}
+.hero-frame {
+  position:relative;
+  display:grid;
+  place-items:center;
+  min-height:110px;
+  border:1px solid #567a70;
+  border-radius:10px;
+  background:radial-gradient(ellipse at center,#5f9d782a,#172b2b86);
+}
+.hero-frame::before,.hero-frame::after{content:"";position:absolute;background:#91c2ae2f}
+.hero-frame::before{inset:0 auto;width:1px}
+.hero-frame::after{inset:auto 0;height:1px}
+.hero-frame .icon{position:relative;z-index:1;width:62px;height:62px;color:var(--accent);stroke-width:1.05}
+.hero-tracks{position:relative;display:grid;gap:8px;padding:11px 8px;border:1px solid #567a70;border-radius:8px;background:#172b2b;overflow:hidden}
+.hero-tracks span{height:6px;border-radius:100px;background:var(--accent);width:39%;margin-left:12%}
+.hero-tracks span:nth-child(2){width:44%;margin-left:45%;background:#77aab9}
+.hero-tracks::after{content:"";position:absolute;inset:0 auto 0 47%;width:1px;background:#e5f7ee}
+.panel-heading{display:flex;align-items:center;gap:12px;min-width:0}
+.panel-icon{width:38px;height:38px}
+.primary:hover:not(:disabled){background:#c5f5e1}
+.actions-row .icon{width:17px;height:17px}
+.upload{padding:12px;border:1px dashed #4c6864;border-radius:10px;background:#1a282a}
+.upload:focus-within{border-color:var(--accent)}
+.upload input[type=file]{padding:0;border:0;background:none;color:var(--muted)}
+.upload input[type=file]::file-selector-button {
+  margin-right:10px;
+  padding:7px 10px;
+  border:1px solid #507267;
+  border-radius:7px;
+  background:#2b423a;
+  color:var(--text);
+  font:inherit;
+  font-size:13px;
+  cursor:pointer;
+}
+.upload input[type=file]::file-selector-button:hover{background:#37574b}
+#promptPreview{margin-bottom:14px}
+details summary{cursor:pointer}
+.preview-empty{display:none}
+.stage:has(video:not([src])) video{display:none}
+.stage:has(video:not([src])) .preview-empty {
+  display:grid;
+  place-content:center;
+  justify-items:center;
+  gap:10px;
+  min-height:240px;
+  padding:20px;
+  text-align:center;
+  background:radial-gradient(ellipse at center,#1a2b2d,#10171c 75%);
+}
+.preview-empty strong{font-size:14px;color:var(--muted)}
+#view-analyze h3{font-size:15px}
+@media(max-width:900px){
+  .grid,.split{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:0}
+  .hero-graphic{display:none}
+  .status-pill{display:none}
+  .panel-head,.panel-body{padding:16px}
+  .panel-heading{gap:10px}
+}
+@media(max-width:380px){
+  .checks{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+  .sidebar[open]{animation:none}
+}
 </style>
 </head>
-<body class="sidebar-open">
-<div class="app">
-  <aside class="sidebar" aria-label="Primary navigation">
-    <div class="brand"><div class="logo">S</div><div><strong>SHAR</strong><span>Research workspace</span></div></div>
-    <nav class="nav">
-      <button class="active" data-view="analyze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg>Analyze</button>
-      <button data-view="history">History</button>
-      <button data-view="stream"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M5 12a7 7 0 0 1 7-7M5 12a7 7 0 0 0 7 7M19 12a7 7 0 0 0-7-7M19 12a7 7 0 0 1-7 7"/></svg>Streams</button>
-      <button data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a8 8 0 0 0 .1-6M4.5 9a8 8 0 0 0 .1 6M8.6 4.8a8 8 0 0 1 6.8 0M15.4 19.2a8 8 0 0 1-6.8 0"/></svg>Settings</button>
-      <a href="/analysis">Analysis &amp; Research</a>
-      <a href="/benchmark">Charades-STA benchmark</a>
+<body>
+<svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="icon-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m-3-11h.01m-.01 4h.01"/></symbol>
+  <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="icon-scan" viewBox="0 0 24 24"><path d="M8 4H6a2 2 0 0 0-2 2v2m12-4h2a2 2 0 0 1 2 2v2m0 8v2a2 2 0 0 1-2 2h-2m-8 0H6a2 2 0 0 1-2-2v-2"/><path d="m10 8 6 4-6 4V8Z"/></symbol>
+  <symbol id="icon-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 2.64 6.36M3 5v7h7m2-5v5l3 2"/></symbol>
+  <symbol id="icon-stream" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.76 7.76a6 6 0 0 0 0 8.48m8.48-8.48a6 6 0 0 1 0 8.48M4.93 4.93a10 10 0 0 0 0 14.14M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+  <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 6h4m4 0h8M4 12h8m4 0h4M4 18h2m4 0h10"/><circle cx="10" cy="6" r="2"/><circle cx="14" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+  <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M9 16v-3m5 3V8m5 8V5"/></symbol>
+  <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+  <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+  <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3M12 16V4M7 9l5-5 5 5"/></symbol>
+  <symbol id="icon-video" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></symbol>
+  <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></symbol>
+  <symbol id="icon-actor" viewBox="0 0 24 24"><path d="M7 3H3v4m14-4h4v4m0 10v4h-4m-10 0H3v-4"/><circle cx="12" cy="7" r="2"/><path d="m7 12 5-2 5 2m-5-2v4m0 0-3 4m3-4 3 4"/></symbol>
+</svg>
+<dialog class="sidebar" id="sidebar" aria-labelledby="sidebarTitle">
+  <div class="sidebar-inner">
+    <div class="brand">
+      <div class="logo"><svg class="icon" aria-hidden="true"><use href="#icon-scan"/></svg></div>
+      <div><strong class="wordmark" id="sidebarTitle">SHAR</strong><span>Research workspace</span></div>
+      <button type="button" class="icon-btn" id="closeSidebar" title="Close sidebar" aria-label="Close sidebar" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+    </div>
+    <nav class="nav" aria-label="Primary navigation">
+      <button type="button" class="active" data-view="analyze" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-scan"/></svg>Analyze</button>
+      <button type="button" data-view="history"><svg class="icon" aria-hidden="true"><use href="#icon-history"/></svg>History</button>
+      <button type="button" data-view="stream"><svg class="icon" aria-hidden="true"><use href="#icon-stream"/></svg>Streams</button>
+      <button type="button" data-view="settings"><svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg>Settings</button>
+      <a href="/benchmark"><svg class="icon" aria-hidden="true"><use href="#icon-chart"/></svg>Charades-STA benchmark<svg class="icon nav-arrow" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
     </nav>
-    <p class="side-note">Provider keys stay on the backend. Browser settings store only this app's API URL and bearer token.</p>
-  </aside>
-  <main class="main">
-    <header class="topbar">
-      <button class="icon-btn" id="menu" title="Toggle sidebar" aria-label="Toggle sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <div class="title"><h1 id="pageTitle">Video analysis</h1><p id="pageSub">Analyze actions across time and inspect temporal evidence.</p></div>
-      <div class="status-pill"><span class="dot"></span><span id="status">Ready</span></div>
-    </header>
-    <div class="content">
+    <p class="side-note"><span><svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg>Provider keys stay on the backend.</span></p>
+  </div>
+</dialog>
+<main>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="icon-btn" id="menu" title="Open sidebar" aria-label="Open sidebar" aria-controls="sidebar" aria-expanded="false" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#icon-panel"/></svg></button>
+      <span class="wordmark">SHAR</span>
+      <div class="title"><h1 id="pageTitle" tabindex="-1">Video analysis</h1></div>
+      <div class="status-pill"><span class="dot" aria-hidden="true"></span><span id="status">Ready</span></div>
+    </div>
+  </header>
+  <div class="content">
       <section class="view active" id="view-analyze">
+        <div class="hero">
+          <div>
+            <h2>Human action recognition</h2>
+            <p>Find what people do in a video, when each action happens, and where it takes place in the frame.</p>
+          </div>
+          <div class="hero-graphic" aria-hidden="true">
+            <div class="hero-frame"><svg class="icon" aria-hidden="true"><use href="#icon-actor"/></svg></div>
+            <div class="hero-tracks"><span></span><span></span></div>
+          </div>
+        </div>
         <div class="grid">
-          <div class="panel"><div class="panel-head"><div><h2>Run analysis</h2><p>Upload a video and describe the actions to find.</p></div></div><div class="panel-body">
-            <div class="field"><label for="file">Video file</label><input id="file" type="file" accept="video/*"></div>
-            <div class="field"><label for="query">Focus on an action (optional)</label><textarea id="query" aria-describedby="queryHint" maxlength="4000" placeholder="For example, focus on when someone picks up a camera."></textarea><span class="hint" id="queryHint">Leave blank to find visible human actions. The built-in prompt asks for actions, timestamps, and actor boxes when localization is enabled.</span></div>
-            <div class="checks"><label class="check"><input id="spatial" type="checkbox" checked><span>Localize actors</span></label><label class="check"><input id="refine" type="checkbox"><span>Refine boundaries</span></label></div>
+          <div class="panel"><div class="panel-head"><div class="panel-heading"><span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-upload"/></svg></span><div><h2>Run analysis</h2><p>Choose a video and set up your run.</p></div></div></div><div class="panel-body">
+            <div class="field upload"><label for="file">Video file</label><input id="file" type="file" accept="video/*"></div>
+            <div class="field"><label for="query">Additional prompt (optional)</label><textarea id="query" aria-describedby="queryHint" maxlength="4000" placeholder="For example, focus on when someone picks up a camera."></textarea><span class="hint" id="queryHint">Add actions or details to emphasize, or leave blank to find visible human actions.</span></div>
+            <details id="promptPreview"><summary>View system prompt</summary><pre id="promptText"></pre></details>
+            <div class="checks"><label class="check"><input id="spatial" type="checkbox" checked><span>Localize actors with bounding boxes</span></label><label class="check"><input id="refine" type="checkbox"><span>Refine boundaries</span></label></div>
             <p class="hint">Recognition uses one call per video window. Refinement and actor localization each use at most one additional call per detected action. Failures stop for your decision; no automatic retries.</p>
             <div class="field"><label for="maxCalls">Maximum new model calls for this run</label><input id="maxCalls" type="number" min="1" max="100" value="3"><span class="hint">The run stops at this limit and preserves completed work. Failed requests may still count toward your provider quota.</span></div>
-            <div class="actions-row"><button class="primary" id="start">Analyze video</button><button class="danger" id="cancel" disabled>Cancel</button></div>
+            <div class="actions-row"><button class="primary" id="start"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg>Analyze video</button><button class="danger" id="cancel" disabled>Cancel</button></div>
             <p class="hint code" id="runId" style="overflow-wrap:anywhere"></p>
             <p class="hint" id="inlineStatus" role="status" aria-live="polite">Ready. Basic analysis uses fewer model calls. Actor boxes and refinement are optional.</p>
             <section class="pipeline" id="pipeline" hidden aria-label="Analysis progress">
@@ -77,8 +356,8 @@
             </section>
             <section id="retryDecision" class="callout" hidden aria-live="polite"></section>
           </div></div>
-          <div class="panel" id="analysisReview"><div class="panel-head"><div><h2>Review</h2><p>Action labels, confidence, actor boxes and temporal intervals.</p></div><a id="download" hidden>Download JSON</a></div><div class="panel-body">
-            <div id="stage"><video id="video" controls preload="metadata"></video><canvas id="overlay"></canvas></div>
+          <div class="panel" id="analysisReview"><div class="panel-head"><div class="panel-heading"><span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-video"/></svg></span><div><h2>Review</h2><p>Inspect action intervals, confidence, and actor boxes.</p></div></div><a id="download" hidden>Download JSON</a></div><div class="panel-body">
+            <div class="stage" id="stage"><div class="preview-empty" aria-hidden="true"><span class="preview-icon"><svg class="icon" aria-hidden="true"><use href="#icon-video"/></svg></span><strong>Video preview</strong></div><video id="video" controls preload="metadata"></video><canvas id="overlay"></canvas></div>
             <ol id="reviewFlow" class="review-flow" aria-label="Run walkthrough" hidden></ol><p class="hint" id="previewStatus" role="status">Choose a video to preview it here.</p><p id="resultSummary" role="status"></p><p id="playbackStatus" class="hint" aria-live="off"></p>
             <h3>Action and box timeline</h3>
             <label><input id="showBoxes" type="checkbox" checked> Show observed boxes</label>
@@ -139,9 +418,8 @@ SHAR_AUTH_TOKENS={"long-random-token":"owner-1"}</pre>
           </div></div>
         </div>
       </section>
-    </div>
-  </main>
-</div>
+  </div>
+</main>
 <script>
 const $=id=>document.getElementById(id);let job=null,report=null,poll=null,mediaURL=null,resultURL=null;
 const settings=JSON.parse(localStorage.getItem('shar.settings')||'{}');
@@ -183,8 +461,51 @@ function showProgress(stage,message,state={}){
 setInterval(()=>{if(lastState&&!['succeeded','partial','failed','cancelled'].includes(lastState.status))showProgress(lastState.stage,null,lastState)},1000);
 function apiURL(path){const base=$('apiBase').value.trim().replace(/\/$/,'');return base?base+path:path}
 async function api(path,options={}){const headers={...options.headers};if($('token').value.trim())headers.Authorization='Bearer '+$('token').value.trim();const r=await fetch(apiURL(path),{...options,headers});if(!r.ok){let e={};try{e=await r.json()}catch{}throw Object.assign(new Error((e.error?.message||JSON.stringify(e.detail)||r.statusText)+(e.error?.retry_at?' Try again after '+new Date(e.error.retry_at*1000).toLocaleString()+'.':'')),{status:r.status})}return r.json()}
-document.querySelectorAll('.nav button').forEach(button=>button.onclick=()=>{document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));button.classList.add('active');document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('view-'+button.dataset.view).classList.add('active');const titles={analyze:['Video analysis','Analyze actions across time and inspect temporal evidence.'],history:['Run history','Inspect saved runs, settings, activity and results.'],stream:['Stream monitor','Follow live revisions and preview observations.'],settings:['Settings','Configure connection details and backend key setup.']};$('pageTitle').textContent=titles[button.dataset.view][0];$('pageSub').textContent=titles[button.dataset.view][1];if(button.dataset.view==='history')loadHistory();else historyGet('video')?.pause()});
-$('menu').onclick=()=>{if(matchMedia('(max-width:900px)').matches)document.body.classList.toggle('sidebar-open');else document.body.classList.toggle('sidebar-closed')};
+async function showPrompt(){
+  if(!$('promptPreview').open)return;
+  const spatial=$('spatial').checked;
+  $('promptText').textContent='Loading…';
+  try{
+    const result=await api('/analysis-prompt?spatial='+spatial);
+    if(spatial===$('spatial').checked)$('promptText').textContent=result.prompt;
+  }catch(error){$('promptText').textContent=error.message}
+}
+$('promptPreview').ontoggle=showPrompt;
+$('spatial').addEventListener('change',showPrompt);
+const sidebar=$('sidebar');
+const menu=$('menu');
+menu.onclick=()=>{
+  sidebar.showModal();
+  menu.setAttribute('aria-expanded','true');
+};
+$('closeSidebar').onclick=()=>sidebar.close();
+sidebar.addEventListener('close',()=>{
+  menu.setAttribute('aria-expanded',String(sidebar.open));
+});
+sidebar.addEventListener('click',event=>{
+  if(event.target===sidebar)sidebar.close();
+});
+
+const viewTitles={analyze:'Video analysis',history:'Run history',stream:'Stream monitor',settings:'Settings'};
+const navButtons=sidebar.querySelectorAll('[data-view]');
+navButtons.forEach(button=>button.onclick=()=>{
+  const view=button.dataset.view;
+  for(const item of navButtons){
+    item.classList.toggle('active',item===button);
+    if(item===button)item.setAttribute('aria-current','page');
+    else item.removeAttribute('aria-current');
+  }
+  document.querySelector('.view.active').classList.remove('active');
+  $('view-'+view).classList.add('active');
+  $('pageTitle').textContent=viewTitles[view];
+  if(sidebar.open){
+    sidebar.close();
+    window.scrollTo(0,0);
+    $('pageTitle').focus({preventScroll:true});
+  }
+  if(view==='history')loadHistory();
+  else historyGet('video')?.pause();
+});
 $('saveSettings').onclick=()=>{localStorage.setItem('shar.settings',JSON.stringify({apiBase:$('apiBase').value.trim(),token:$('token').value.trim()}));$('settingsStatus').textContent='Settings saved in this browser.'};
 $('clearSettings').onclick=()=>{$('apiBase').value='';$('token').value='';localStorage.removeItem('shar.settings');$('settingsStatus').textContent='Settings cleared.'};
 $('testConnection').onclick=async()=>{ $('settingsStatus').textContent='Checking authentication and analysis readiness...';try{const h=await api('/connection');$('settingsStatus').textContent=h.provider==='mock'?'Connection ready. Mock mode is active: no real actions will be detected. Configure Gemini on the server and worker for real analysis.':`Connection ready. Provider: ${h.provider}; model: ${h.model}. Provider credentials and quota are checked when analysis runs.`}catch(e){$('settingsStatus').textContent='Analysis connection unavailable: '+e.message}};
@@ -401,7 +722,7 @@ function showAudit(run,result=null){
   const flow=$('reviewFlow');
   flow.hidden=false;flow.replaceChildren();
   const provider=result?.provenance?.provider==='mock'?'Mock model':(result?.provenance?.provider==='gemini'||run.config?.model?.startsWith('gemini')?'Gemini':'Model');
-  const boxes=result?.predictions.reduce((n,p)=>n+observedSamples(p).length,0);
+  const boxes=result?.predictions.reduce((n,p)=>n+observedSamples(p,result).length,0);
   const intervals=result?.predictions.length;
   for(const [title,note] of [
     ['Upload and validate video',run.filename||'Original clip'],
@@ -414,6 +735,9 @@ function showAudit(run,result=null){
     item.append(heading,description);flow.append(item);
   }
   const descriptions=result?.predictions.map(p=>`${stamp(p.start_sec)}–${stamp(p.end_sec)} · ${p.label}${p.description?' — '+p.description:''}`)||[];
+  if(result && run.request?.enable_spatial && !boxes && result.coverage.failed_intervals.length && run.retry_decision?.stage==='analysis'){
+    descriptions.push('No actor boxes were saved before recognition stopped.');
+  }
   const labels=result?.recognition.map(p=>p.label)||[];
   $('auditText').style.whiteSpace='pre-wrap';
   $('auditText').textContent=result?(descriptions.length?descriptions.join('\n'):labels.length?labels.join(', '):'The model returned no actions.'):(run.error_message||'Output will appear when a result is available.');

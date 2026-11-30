@@ -13,6 +13,7 @@ from shar.api.auth import owner
 from shar.config import Settings
 from shar.errors import SharError
 from shar.inference.multimodal.limits import ProviderCooldown, SharedLimiter, provider_scope
+from shar.inference.prompts import MASTER_PROMPT, WINDOW_BOX_PROMPT, template
 from shar.schemas import ActionReport, JobStatus
 from shar.video.ingest import ingest
 
@@ -52,6 +53,12 @@ def submit(body, request, identity, key, task="analysis"):
     asset = request.app.state.repo.video(body.video_id, identity)
     if body.interval and body.interval[1] > asset.metadata.duration_sec:
         raise SharError("INVALID_INTERVAL", "Interval exceeds video duration")
+    if (
+        task == "analysis"
+        and body.enable_temporal
+        and "enable_spatial" not in body.model_fields_set
+    ):
+        body.enable_spatial = True
     values = request.app.state.settings.model_dump()
     values.update(
         {
@@ -62,6 +69,7 @@ def submit(body, request, identity, key, task="analysis"):
     # One checkbox authorizes one refinement pass, not two iterative procedures.
     values.update(
         use_master_prompt=task == "analysis",
+        request_window_boxes=task == "analysis" and body.enable_spatial,
         enable_boundary_search=False,
         max_rounds=1,
         boundary_calls=1,
@@ -411,6 +419,16 @@ def ready(request: Request):
             503,
         ) from exc
     return {"status": "ready"}
+
+
+@router.get("/analysis-prompt")
+def analysis_prompt(identity: Owner, spatial: bool = True):
+    return {
+        "prompt": MASTER_PROMPT
+        + "\n"
+        + template("temporal")
+        + (WINDOW_BOX_PROMPT if spatial else "")
+    }
 
 
 @router.get("/connection")

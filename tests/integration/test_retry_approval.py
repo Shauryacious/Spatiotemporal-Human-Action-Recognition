@@ -147,7 +147,13 @@ async def test_unsupported_boundary_proposal_is_not_replayed_on_retry(settings, 
     app.state.repo.add_video(asset)
     client = TestClient(app)
     job = client.post(
-        "/localize", json={"video_id": asset.id, "prompt": "walk", "enable_refinement": True}
+        "/localize",
+        json={
+            "video_id": asset.id,
+            "prompt": "walk",
+            "enable_refinement": True,
+            "enable_spatial": False,
+        },
     ).json()["job_id"]
 
     def wrong_label(request):
@@ -240,7 +246,13 @@ async def test_missing_saved_response_never_triggers_paid_regeneration(settings,
     app.state.repo.add_video(asset)
     client = TestClient(app)
     job = client.post(
-        "/localize", json={"video_id": asset.id, "prompt": "walk", "enable_refinement": True}
+        "/localize",
+        json={
+            "video_id": asset.id,
+            "prompt": "walk",
+            "enable_refinement": True,
+            "enable_spatial": False,
+        },
     ).json()["job_id"]
     model = MockModel(responses=[temporal, SharError("PROVIDER_TRANSIENT", "HTTP 503", True)])
     worker = Worker(settings, model_factory=lambda _: model)
@@ -288,4 +300,37 @@ async def test_saved_daily_quota_failure_becomes_retryable_after_capacity_return
     # Expiry permits explicit approval, without dispatching any inference here.
     monkeypatch.setattr(limiter.__class__, "daily_retry_after", lambda self: 0.0)
     assert client.post(f"/jobs/{job}/retry", json={"approved": True}).status_code == 202
+    assert model.calls == 1
+
+
+async def test_window_boxes_with_one_call(settings, asset):
+    app = create_app(settings)
+    app.state.repo.add_video(asset)
+    client = TestClient(app)
+    preview = client.get("/analysis-prompt").json()["prompt"]
+    assert "normalized top-left" in preview
+    job = client.post(
+        "/localize",
+        json={
+            "video_id": asset.id,
+            "prompt": "walking",
+            "enable_refinement": False,
+            "max_model_calls": 1,
+        },
+    ).json()["job_id"]
+
+    def boxed(request):
+        assert request.prompt.startswith(preview)
+        assert request.query == "walking"
+        payload = temporal(request)
+        payload.tracks = spatial(request).tracks
+        payload.predictions[0].actor_ids = [payload.tracks[0].actor_id]
+        return payload
+
+    model = MockModel(responses=[boxed])
+    await Worker(settings, model_factory=lambda _: model).once()
+    result = client.get("/results/" + job).json()
+    assert result["status"] == "succeeded"
+    assert result["predictions"][0]["actor_ids"] == [result["tracks"][0]["actor_id"]]
+    assert result["tracks"][0]["samples"][0]["observed"]
     assert model.calls == 1

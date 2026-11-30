@@ -115,12 +115,6 @@ def create_app(settings=None, *, analysis_root: Path | None = None):
             Path(__file__).parents[1] / "web" / "viewer.html", media_type="text/html"
         )
 
-    @app.get("/analysis", include_in_schema=False)
-    def analysis():
-        return FileResponse(
-            Path(__file__).parents[1] / "web" / "analysis.html", media_type="text/html"
-        )
-
     @app.get("/benchmark", include_in_schema=False)
     def benchmark():
         return FileResponse(

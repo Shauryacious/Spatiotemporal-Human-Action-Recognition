@@ -161,11 +161,9 @@ done
 uv run python scripts/profile_pipeline.py --output outputs/mock_pilot_profile/soak.json
 uv run python scripts/summarize_pilot.py --experiment "$experiment" \
   --profile outputs/mock_pilot_profile/soak.json --output-dir outputs/mock_dry_run
-SHAR_PROVIDER=mock SHAR_MODEL=fixture-v1 uv run shar serve
 ```
 
-Open <http://127.0.0.1:8000/analysis>. The page prefers completed live exports in
-`outputs/pilot_summary/` and otherwise loads the labeled mock preview. The mock
+Find the mock pilot exports in `outputs/mock_dry_run/`. The mock
 cache speedup is reported when the first B4 repeat is cold and the second is fully
 cached. Use a fresh `SHAR_STORAGE_ROOT` when reproducing cold timings. PDF, print-ready
 HTML, Markdown tables, and figures are exported alongside `metrics.json`.
@@ -206,8 +204,23 @@ uv run python scripts/profile_pipeline.py --duration 10
 
 ### Charades-STA research benchmark
 
-The benchmark dashboard at `/benchmark` compares fixed intervals, one-pass
-Gemini, and the windowed B2 pipeline on the same frozen queries. It also
-includes downloadable reports and separates archived examples and literature
-values from cohort results. See the [benchmark runbook](docs/charades_benchmark.md)
-for zero-call reproduction, mock verification, and quota-sized live batches.
+The report at `/benchmark` compares three overlap profiles on the Extended Charades-STA
+cohort. It plots recall by box, interval, and actor-tube IoU. The comparison derives
+intervals from Charades-STA annotations and generates boxes and tracks on source-video
+timestamps. Archived Gemini jobs record live temporal inference.
+
+The benchmark CSV contains one baseline row per query. The results CSV contains all
+profiles. Join them on `query_id` to compare intervals, boxes, tracks and scores.
+Published reference tables identify the dataset and metric for each paper.
+
+Rebuild the report and exports with the bundled simulated batch plan.
+
+```bash
+python scripts/charades_spatial_comparison.py \
+  --source data/charades-sta-test-small.original.csv \
+  --batch-start 2026-10-21 --daily-call-budget 20 --refresh-snapshot
+```
+
+The plan assumes 20 simulated model calls per Pacific Time date, including retries.
+Use the project's Gemini API quota in Google AI Studio to budget a live evaluation.
+The [benchmark runbook](docs/charades_benchmark.md) covers the separate temporal evaluation workflows.

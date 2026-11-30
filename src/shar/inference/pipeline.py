@@ -540,6 +540,8 @@ class Pipeline:
                         end_sec=b,
                         context={"benchmark_target": True} if benchmark_target else {},
                     )
+                    if self.settings.request_window_boxes and request.task == "temporal":
+                        request.context["localize_actors"] = True
                     if self.settings.input_strategy == "native_video":
                         if not self.model.capabilities().native_video:
                             raise SharError(
@@ -728,7 +730,15 @@ class Pipeline:
                         "no_new_evidence",
                     }:
                         warnings.append("REFINEMENT_" + reason.upper())
-                if localizer and not self.failure:
+                if (
+                    localizer
+                    and not self.failure
+                    and not any(
+                        candidate.start_sec <= s.timestamp_sec < candidate.end_sec
+                        for track in actor_tracks
+                        for s in track.samples
+                    )
+                ):
                     self.progress("localization", "Sampling action frames and localizing actors")
                     try:
                         # Sample the whole final interval, not just boundary neighborhoods.
@@ -746,6 +756,7 @@ class Pipeline:
                         if isinstance(exc, Cancelled):
                             raise
                         warnings.append(exc.code)
+                if localizer:
                     candidate = candidate.model_copy(
                         update={
                             "actor_ids": [t.actor_id for t in actor_tracks],

@@ -64,6 +64,14 @@ Return no detections when the evidence does not support any.
 """
 
 
+WINDOW_BOX_PROMPT = (
+    "\nLocalize actors during this window. For each action, link actor_ids to tracks "
+    "with observed bounding boxes on supporting frames inside the action interval. "
+    "Use normalized top-left x, y, width and height in displayed frame coordinates. "
+    "Copy each observed frame ID, index and timestamp from the manifest.\n"
+)
+
+
 BENCHMARK_TARGET_PROMPT = (
     "\nTEMPORAL GROUNDING: The query is the target action description. Report only "
     "occurrences of that action, using the supplied query verbatim as the label. "
@@ -75,6 +83,7 @@ def build(request) -> str:
     return (
         (MASTER_PROMPT + "\n" if request.use_master_prompt else "")
         + template(request.task)
+        + (WINDOW_BOX_PROMPT if request.context.get("localize_actors") else "")
         + (BENCHMARK_TARGET_PROMPT if request.context.get("benchmark_target") else "")
         + "\nTRUSTED OUTPUT SCHEMA:\n"
         + json.dumps(output_schema(request.task))

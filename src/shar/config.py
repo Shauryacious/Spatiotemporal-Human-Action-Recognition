@@ -35,6 +35,7 @@ class Settings(BaseModel):
     enable_stitching: bool = True
     use_master_prompt: bool = False
     enable_temporal: bool = True
+    request_window_boxes: bool = False
     enable_spatial: bool = False
     enable_refinement: bool = True
     refine_with_spatial_evidence: bool = False
@@ -101,6 +102,8 @@ class Settings(BaseModel):
         value.pop("storage_root")
         if not self.refine_with_spatial_evidence:
             value.pop("refine_with_spatial_evidence")
+        if not self.request_window_boxes:
+            value.pop("request_window_boxes")
         if not self.use_master_prompt:
             value.pop("use_master_prompt")
         return value

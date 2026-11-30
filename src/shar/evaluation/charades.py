@@ -3,6 +3,7 @@
 import csv
 import json
 import math
+import re
 from collections import Counter
 from pathlib import Path
 from statistics import mean, median
@@ -100,6 +101,16 @@ def summarize(method, rows):
         "planned": len(rows),
         "scored": n,
         "status": {status: statuses[status] for status in STATUSES},
+        **(
+            {
+                "retried": sum(r.get("retries", 0) > 0 for r in rows),
+                "recovered": sum(
+                    r["status"] == "succeeded" and r.get("retries", 0) > 0 for r in rows
+                ),
+            }
+            if any("retries" in r for r in rows)
+            else {}
+        ),
         "recall": recall,
         "mean_tiou": mean(values) if n and complete else None,
         "intervals": len(intervals),
@@ -138,27 +149,61 @@ def paired(rows):
     }
 
 
+LLAVA = "https://openaccess.thecvf.com/content/CVPR2025/papers/Li_LLaVA-ST_A_Multimodal_Large_Language_Model_for_Fine-Grained_Spatial-Temporal_Understanding_CVPR_2025_paper.pdf"
+SPACEVLLM = "https://arxiv.org/abs/2503.13983v3"
+LOCATE = "https://arxiv.org/html/2608.28192v1"
 LITERATURE = [
-    {
-        "method": "LLaVA-ST · Table 3",
-        "r03": 0.631,
-        "r05": 0.448,
-        "r07": 0.234,
-        "mean_tiou": 0.424,
-        "scope": "Charades-STA · paper evaluation",
-    },
-    {
-        "method": "SpaceVLLM-7B · Table 5",
-        "r03": None,
-        "r05": 0.636,
-        "r07": 0.385,
-        "mean_tiou": None,
-        "scope": "Charades-STA · paper evaluation",
-    },
+    dict(task="Temporal", method="LLaVA-ST · Table 3", scope="Charades-STA", url=LLAVA,
+         r03=.631, r05=.448, r07=.234, mean_tiou=.424),
+    dict(task="Temporal", method="SpaceVLLM-7B · Table 5", scope="Charades-STA", url=SPACEVLLM,
+         r03=None, r05=.636, r07=.385, mean_tiou=None),
+    dict(task="Temporal", method="Locate Anything · Table 4", scope="Charades-STA · zero-shot",
+         url=LOCATE, r03=.789, r05=.584, r07=.301, mean_tiou=.524),
+    dict(task="Temporal", method="Time-R1* (Qwen2.5-VL-7B) · Table 1", scope="Charades-STA · fine-tuned",
+         url="https://proceedings.neurips.cc/paper_files/paper/2025/file/7801b29c93b599b8d0c44138596bdeed-Paper-Conference.pdf",
+         r03=.828, r05=.722, r07=.501, mean_tiou=.609),
+    dict(task="Spatial", method="GR3D-8B · Supplement Table 8", scope="RefCOCO validation",
+         url="https://openaccess.thecvf.com/content/CVPR2026/supplemental/Cheng_Grounded_3D-Aware_Spatial_CVPR_2026_supplemental.pdf",
+         box_accuracy=.918),
+    dict(task="Spatial", method="LLaVA-ST · Table 4", scope="RefCOCO validation", url=LLAVA,
+         box_accuracy=.901),
+    dict(task="Spatial", method="SpaceVLLM-7B · Table 6", scope="RefCOCO validation",
+         url=SPACEVLLM, box_accuracy=.908),
+    dict(task="Spatiotemporal", method="SpaceVLLM-7B · Table 2", scope="HC-STVG v1 test",
+         url=SPACEVLLM, mean_viou=.393, v03=.666, v05=.369),
+    dict(task="Spatiotemporal", method="Locate Anything · Table 3", scope="HC-STVG v1 test",
+         url=LOCATE, mean_viou=.456, v03=.738, v05=.467),
 ]
 
 
+def diagnose(row):
+    """Describe the run outcome and checks at the report's fixed review cutoff."""
+    findings = []
+    if row.get("error"):
+        findings.append(row["error"])
+    status = row["status"]
+    if status in {"pending", "interrupted"}:
+        findings.append("Awaiting run" if status == "pending" else "Run interrupted")
+    else:
+        if status != "succeeded":
+            findings.append(f"Run {status}")
+        if row["pred_start"] is None:
+            findings.append("No interval returned")
+        elif row["tiou"] is None:
+            findings.append("Temporal score unavailable")
+        elif row["tiou"] < 0.5:
+            findings.append("No temporal overlap" if row["tiou"] == 0 else "Temporal IoU below 0.50")
+        if row.get("box_iou") is not None and row["box_iou"] < 0.5:
+            findings.append("Box IoU below 0.50")
+    if row["truth_end"] > row["duration_sec"]:
+        findings.append("Annotation extends past clip")
+    return " · ".join(findings) or "No issue detected"
+
+
 def publish(destination, metadata, rows, cases):
+    rows = [{**row, "issue": diagnose(row)} for row in rows]
+    if metadata.get("mode") == "mock":
+        rows = [{"run_mode": "mock (synthetic demo)", **row} for row in rows]
     methods = list(dict.fromkeys(r["method"] for r in rows))
     report = {
         "schema_version": 1,
@@ -177,6 +222,8 @@ def publish(destination, metadata, rows, cases):
         writer.writerows(rows)
     temporary.replace(destination / "measurements.csv")
     template = (Path(__file__).parents[1] / "web" / "benchmark.html").read_text()
+    # Standalone reports carry their own data in the embedded script.
+    template = re.sub(r'<script id="snapshot"[^>]*>.*?</script>', "", template, count=1, flags=re.S)
     payload = json.dumps(report, ensure_ascii=True, allow_nan=False).replace("<", "\\u003c")
     temporary = destination / "report.tmp"
     temporary.write_text(template.replace("<!--EMBED_REPORT-->", payload))

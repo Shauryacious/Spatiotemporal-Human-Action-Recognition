@@ -7,11 +7,8 @@ from shar.api.app import create_app
 
 def test_analysis_page_and_report_precedence(settings, tmp_path):
     client = TestClient(create_app(settings, analysis_root=tmp_path))
-    assert 'href="/analysis"' in client.get("/").text
-    page = client.get("/analysis")
-    assert page.status_code == 200
-    assert "No real pilot run yet" in page.text
-    assert "MOCK DRY-RUN — NOT MEASURED ACCURACY" in page.text
+    assert 'href="/benchmark"' in client.get("/").text
+    assert client.get("/analysis").status_code == 404
 
     endpoint = "/api/analysis-summary"
     assert client.get(endpoint).json()["status"] == "unavailable"
