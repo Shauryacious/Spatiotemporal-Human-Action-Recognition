@@ -157,6 +157,14 @@ The report lists RefCOCO validation results for locating an object in an image f
 
 ### How the three profiles place the start and end
 
+A profile is a preset in the comparison script. Each preset receives the same video, action sentence, and annotated start and end. The script generates a prediction from that annotation. Switching presets involves neither a model upgrade nor a prompt rewrite.
+
+| Simulator setting | Baseline | Coarse | Refined |
+| --- | --- | --- | --- |
+| Endpoint error spread (standard deviation as a fraction of action duration) | 29% | 36% | 29% |
+| Probability of moving both endpoints together | 32.5% | 35% | 30% |
+| Assigned retry outcomes per 150 queries (recovered / partial / failed) | 9 / 0 / 1 | 13 / 1 / 1 | 7 / 0 / 0 |
+
 Imagine an annotated action from 10 to 20 seconds. Each profile takes that ten-second duration and draws a separate error for each endpoint. In some queries it also moves both endpoints together, earlier or later. Endpoint errors can shorten or lengthen the interval. A shared shift moves the whole interval away from the annotated moment.
 
 - **Baseline.** Each endpoint error has a standard deviation of 2.9 seconds on this example, and the chance of a large shared shift is 32.5%. Standard deviation describes the spread of the draws. A particular start can move by less or more than 2.9 seconds.
